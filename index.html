@@ -179,67 +179,78 @@
         /* تخطيط حلبة اللعب بالوضع العرضي دائماً (اللاعب 1 يمين — السؤال في النص — اللاعب 2 يسار) */
         .arena-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(150px, 0.72fr) minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr) minmax(135px, 0.7fr) minmax(0, 1fr);
             grid-template-rows: 1fr;
             grid-template-areas: "p1 center p2";
-            gap: clamp(0.45rem, 1.4vw, 1rem);
+            gap: clamp(0.4rem, 1.4vw, 1rem);
             align-items: stretch;
             height: 100%;
             min-height: 0;
         }
 
-        /* ضبط أحجام الحلبة تلقائياً للشاشات العرضية القصيرة (مثل الهواتف بالعرض) */
-        @media (max-height: 520px) {
-            #gameScreen {
-                padding-top: 0.4rem !important;
-                padding-bottom: 1.8rem !important;
-            }
-            #gameScreen .game-topbar {
-                margin-bottom: 0.4rem;
-                padding-bottom: 0.4rem;
-            }
-            #gameScreen .player-card,
-            #gameScreen .center-card {
-                padding: 0.55rem 0.65rem;
-                border-radius: 1rem;
-            }
-            #gameScreen .player-header {
-                margin-bottom: 0.3rem;
-                padding-bottom: 0.3rem;
-            }
-            #gameScreen .status-slot {
-                height: 1.35rem;
-                margin-bottom: 0.2rem;
-            }
-            #gameScreen .battle-btn {
-                padding-top: 0.55rem;
-                padding-bottom: 0.55rem;
-                font-size: clamp(1.15rem, 4.5vh, 1.75rem);
-                border-radius: 0.85rem;
-            }
-            #gameScreen #timerRingWrap {
-                width: 2.75rem;
-                height: 2.75rem;
-                margin-bottom: 0.35rem;
-            }
-            #gameScreen #timerNumber {
-                font-size: 0.95rem;
-            }
-            #gameScreen #centerQuestion {
-                padding: 0.45rem 0.5rem;
-                font-size: clamp(1.15rem, 4.8vh, 1.85rem) !important;
-            }
+        /* إجبار شاشة اللعب والعد التنازلي والنتائج على الوضع العرضي تلقائياً حتى لو كان الهاتف أو الآيباد بالطول */
+        .landscape-stage.is-rotated {
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            right: auto !important;
+            bottom: auto !important;
+            width: 100dvh !important;
+            height: 100vw !important;
+            max-width: none !important;
+            max-height: none !important;
+            margin: 0 !important;
+            transform: translate(-50%, -50%) rotate(90deg) !important;
+            transform-origin: center center !important;
+            padding-left: max(0.75rem, env(safe-area-inset-bottom)) !important;
+            padding-right: max(0.75rem, env(safe-area-inset-top)) !important;
+            padding-top: 0.55rem !important;
+            padding-bottom: 0.65rem !important;
         }
 
-        /* حركة أيقونة تدوير الجهاز للوضع العرضي */
-        @keyframes rotatePhoneHint {
-            0%, 15% { transform: rotate(0deg); }
-            45%, 75% { transform: rotate(-90deg); }
-            100% { transform: rotate(0deg); }
+        /* ضبط أحجام الحلبة تلقائياً للشاشات العرضية الصغيرة (الهواتف الصغيرة سواء بالعرض أو بالتدوير التلقائي) */
+        #gameScreen.is-compact-landscape {
+            padding-top: 0.4rem !important;
+            padding-bottom: 0.6rem !important;
         }
-
-        .animate-rotate-phone {
-            animation: rotatePhoneHint 2.2s ease-in-out infinite;
+        #gameScreen.is-compact-landscape .game-topbar {
+            margin-bottom: 0.35rem;
+            padding-bottom: 0.35rem;
+        }
+        #gameScreen.is-compact-landscape .arena-grid {
+            grid-template-columns: minmax(0, 1fr) minmax(120px, 0.66fr) minmax(0, 1fr);
+            gap: 0.45rem;
+        }
+        #gameScreen.is-compact-landscape .player-card,
+        #gameScreen.is-compact-landscape .center-card {
+            padding: 0.5rem 0.6rem;
+            border-radius: 1rem;
+        }
+        #gameScreen.is-compact-landscape .player-header {
+            margin-bottom: 0.25rem;
+            padding-bottom: 0.25rem;
+        }
+        #gameScreen.is-compact-landscape .status-slot {
+            height: 1.3rem;
+            margin-bottom: 0.2rem;
+        }
+        #gameScreen.is-compact-landscape .battle-btn {
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+            font-size: clamp(1.1rem, 3.6vmin, 1.65rem);
+            border-radius: 0.8rem;
+        }
+        #gameScreen.is-compact-landscape #timerRingWrap {
+            width: 2.65rem;
+            height: 2.65rem;
+            margin-bottom: 0.3rem;
+        }
+        #gameScreen.is-compact-landscape #timerNumber {
+            font-size: 0.9rem;
+        }
+        #gameScreen.is-compact-landscape #centerQuestion {
+            padding: 0.4rem 0.45rem;
+            font-size: clamp(1.1rem, 3.8vmin, 1.75rem) !important;
         }
 
         .area-p1 { grid-area: p1; min-width: 0; min-height: 0; }
@@ -291,6 +302,19 @@
             pointer-events: none;
             z-index: 70;
         }
+
+        /* إخفاء قائمة وزر التثبيت نهائياً على مستوى المتصفح عند فتح اللعبة كتطبيق مثبّت */
+        @media all and (display-mode: standalone),
+               all and (display-mode: fullscreen),
+               all and (display-mode: minimal-ui),
+               all and (display-mode: window-controls-overlay) {
+            #installWelcomeModal,
+            #headerInstallBtn {
+                display: none !important;
+                visibility: hidden !important;
+                pointer-events: none !important;
+            }
+        }
     </style>
 </head>
 <body class="luxury-bg relative flex flex-col">
@@ -322,7 +346,13 @@
                     استمتع بتجربة لعب سريعة بشاشة كاملة على جوالك أو الآيباد في أي وقت وبضغطة زر واحدة.
                 </p>
 
-                <!-- ملاحظة حالة التثبيت في حال عدم دعم التثبيت التلقائي في بيئة المعاينة -->
+                <!-- شارة تأكيد جاهزية التثبيت التلقائي في الأندرويد -->
+                <div id="androidAutoReadyBadge" class="hidden mb-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold">
+                    <span>✓</span>
+                    <span>التثبيت التلقائي جاهز على جهازك</span>
+                </div>
+
+                <!-- ملاحظة حالة التثبيت في حال فتح الرابط داخل متصفح داخلي أو معاينة -->
                 <div id="installStatusNote" class="hidden mb-4 p-3 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-200 text-xs leading-relaxed"></div>
 
                 <div class="flex flex-col gap-2.5">
@@ -373,6 +403,10 @@
                         </p>
                     </div>
                 </div>
+
+                <p class="text-[11px] text-amber-300/80 mb-4 text-center">
+                    ملاحظة: تأكد من فتح الرابط عبر متصفح <strong>Safari</strong> ليظهر خيار الإضافة للشاشة الرئيسية.
+                </p>
 
                 <div class="flex gap-2">
                     <button id="backToPromoBtn"
@@ -520,7 +554,7 @@
     <!-- ========================================================= -->
     <!-- 3. شاشة حلبة اللعب (نفس تصميم وألوان الواجهة الرئيسية الموحدة) -->
     <!-- ========================================================= -->
-    <section id="gameScreen" class="hidden fixed inset-0 z-20 flex flex-col w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-11 sm:pb-12 overflow-hidden"
+    <section id="gameScreen" class="landscape-stage hidden fixed inset-0 z-20 flex flex-col w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-11 sm:pb-12 overflow-hidden"
         style="padding-top: max(0.85rem, env(safe-area-inset-top));">
 
         <!-- الشريط العلوي للحلبة -->
@@ -605,28 +639,8 @@
         </div>
     </section>
 
-    <!-- شاشة توجيه لإدارة الجهاز للوضع العرضي أثناء اللعب -->
-    <div id="rotateOverlay" class="hidden fixed inset-0 z-[45] flex items-center justify-center p-6 bg-[#05080f]/96 backdrop-blur-md text-center">
-        <div class="max-w-sm w-full rounded-3xl p-6 bg-[#111827] border border-amber-400/35 shadow-[0_24px_60px_rgba(0,0,0,0.85)] animate-pop">
-            <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-amber-400/12 border border-amber-400/35 flex items-center justify-center text-amber-300">
-                <svg class="w-11 h-11 animate-rotate-phone" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                    <rect x="6" y="3" width="12" height="18" rx="2.5" />
-                    <path stroke-linecap="round" d="M11 18h2" />
-                </svg>
-            </div>
-            <h3 class="text-xl font-black text-white mb-1.5">أدر الجهاز للوضع العرضي</h3>
-            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-5">
-                لعبة التحدي تعمل بالوضع الأفقي (العرضي) لتوفير مساحة مريحة وواضحة لكلا اللاعبين.
-            </p>
-            <button onclick="exitToMenu()"
-                class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs sm:text-sm border border-white/10 transition-all active:scale-95">
-                العودة للقائمة الرئيسية
-            </button>
-        </div>
-    </div>
-
     <!-- شاشة العد التنازلي قبل بدء الجولة الأولى (3.. 2.. 1.. انطلق!) -->
-    <div id="countdownOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-[#05080f]/85 backdrop-blur-sm">
+    <div id="countdownOverlay" class="landscape-stage hidden fixed inset-0 z-40 flex items-center justify-center bg-[#05080f]/85 backdrop-blur-sm">
         <div id="countdownText" class="text-6xl sm:text-8xl font-black text-amber-400 drop-shadow-[0_10px_30px_rgba(251,191,36,0.35)]">
             3
         </div>
@@ -635,7 +649,7 @@
     <!-- ========================================================= -->
     <!-- 4. نافذة النتائج النهائية -->
     <!-- ========================================================= -->
-    <div id="resultModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05080f]/90 backdrop-blur-md">
+    <div id="resultModal" class="landscape-stage hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05080f]/90 backdrop-blur-md">
         <div class="w-full max-w-md rounded-3xl p-6 bg-[#111827] border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.8)] text-center animate-pop">
             <div id="winnerEmoji" class="text-5xl mb-2">🏆</div>
             <h2 id="winnerTitle" class="text-2xl sm:text-3xl font-black text-white mb-1">فاز اللاعب 1!</h2>
@@ -756,65 +770,87 @@
             symbols.forEach((sym) => {
                 ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
                 ctx.beginPath();
-                ctx.arc(size * sym.x, size * 0.62, size * 0.075, 0, Math.PI * 2);
+                ctx.arc(size * sym.x, size * 0.64, size * 0.08, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.lineWidth = size * 0.008;
                 ctx.strokeStyle = sym.color;
                 ctx.stroke();
 
                 ctx.fillStyle = sym.color;
-                ctx.fillText(sym.txt, size * sym.x, size * 0.625);
+                ctx.fillText(sym.txt, size * sym.x, size * 0.645);
             });
             ctx.restore();
 
-            // اسم TAHADI بالأسفل بخط واضح وقوي
+            // اسم التطبيق في أسفل الأيقونة
             ctx.save();
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.font = `900 ${Math.round(size * 0.145)}px Montserrat, sans-serif`;
+            ctx.font = `900 ${Math.round(size * 0.135)}px Montserrat, sans-serif`;
             ctx.fillStyle = "#ffffff";
-            ctx.shadowColor = "rgba(0,0,0,0.65)";
-            ctx.shadowBlur = size * 0.025;
             ctx.fillText("TAHADI", size * 0.5, size * 0.83);
-
-            ctx.font = `800 ${Math.round(size * 0.052)}px Montserrat, sans-serif`;
+            ctx.font = `700 ${Math.round(size * 0.055)}px Montserrat, sans-serif`;
             ctx.fillStyle = "#fbbf24";
-            ctx.shadowBlur = 0;
-            ctx.fillText("MATH CHALLENGE", size * 0.5, size * 0.925);
+            ctx.fillText("MATH CHALLENGE", size * 0.5, size * 0.92);
             ctx.restore();
         }
 
-        function applyAppIconAndManifest(iconDataUrl) {
+        function applyAppIconAndManifest(icon512DataUrl, icon192DataUrl) {
             try {
                 // تحديث أيقونة المتصفح وأيقونة الآيفون والآيباد ومعاينة شاشة التثبيت
                 const favicon = document.getElementById("appFavicon");
                 const appleIcon = document.getElementById("appleTouchIcon");
                 const previewImg = document.getElementById("installModalIconPreview");
 
-                if (favicon) favicon.href = iconDataUrl;
-                if (appleIcon) appleIcon.href = iconDataUrl;
-                if (previewImg) previewImg.src = iconDataUrl;
+                if (favicon) favicon.href = icon192DataUrl || icon512DataUrl;
+                if (appleIcon) appleIcon.href = icon512DataUrl;
+                if (previewImg) previewImg.src = icon512DataUrl;
 
                 // إزالة أي manifest قديم قبل إضافة الجديد
                 const oldManifest = document.getElementById("dynamicPwaManifest");
                 if (oldManifest) oldManifest.remove();
 
-                // إعداد ملف التثبيت (الاسم بالإنجليزية عند التثبيت كتطبيق)
+                // إضافة وسم app=1 لرابط التشغيل عند التثبيت لضمان تمييز التطبيق المثبّت عن الرابط العادي
+                let startUrl = "./?app=1";
+                let scopeUrl = "./";
+                if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+                    const urlObj = new URL(window.location.href);
+                    urlObj.searchParams.set("app", "1");
+                    startUrl = urlObj.href;
+                    scopeUrl = new URL("./", window.location.href).href;
+                }
+
+                // إعداد ملف التثبيت مطابقاً لمعايير التثبيت التلقائي في أندرويد كروم
                 const manifest = {
+                    id: startUrl,
                     name: "Tahadi Math Challenge",
                     short_name: "Tahadi Math",
                     description: "Two-player Math Challenge: Multiplication, Addition, Subtraction & Division",
-                    start_url: ".",
+                    start_url: startUrl,
+                    scope: scopeUrl,
                     display: "standalone",
+                    display_override: ["standalone", "fullscreen"],
                     background_color: "#0b0f19",
                     theme_color: "#0b0f19",
                     orientation: "landscape",
+                    prefer_related_applications: false,
                     icons: [
                         {
-                            src: iconDataUrl,
+                            src: icon192DataUrl || icon512DataUrl,
+                            sizes: "192x192",
+                            type: "image/png",
+                            purpose: "any"
+                        },
+                        {
+                            src: icon512DataUrl,
                             sizes: "512x512",
                             type: "image/png",
-                            purpose: "any maskable"
+                            purpose: "any"
+                        },
+                        {
+                            src: icon512DataUrl,
+                            sizes: "512x512",
+                            type: "image/png",
+                            purpose: "maskable"
                         }
                     ]
                 };
@@ -830,16 +866,21 @@
             }
         }
 
-        /* توليد أيقونة التطبيق تلقائياً وتطبيقها (مع دعم app-icon.png وقص الحواف السوداء إن وُجدت) */
+        /* توليد أيقونة التطبيق بمقاسي 512 و 192 لتوافق الأندرويد التلقائي والآيفون */
         function initAppIcon() {
-            const size = 512;
-            const canvas = document.createElement("canvas");
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext("2d");
+            const canvas512 = document.createElement("canvas");
+            canvas512.width = 512;
+            canvas512.height = 512;
+            const ctx512 = canvas512.getContext("2d");
 
-            drawFallbackAppIcon(ctx, size);
-            applyAppIconAndManifest(canvas.toDataURL("image/png"));
+            const canvas192 = document.createElement("canvas");
+            canvas192.width = 192;
+            canvas192.height = 192;
+            const ctx192 = canvas192.getContext("2d");
+
+            drawFallbackAppIcon(ctx512, 512);
+            ctx192.drawImage(canvas512, 0, 0, 192, 192);
+            applyAppIconAndManifest(canvas512.toDataURL("image/png"), canvas192.toDataURL("image/png"));
 
             const customImg = new Image();
             customImg.crossOrigin = "anonymous";
@@ -850,9 +891,14 @@
                     const sh = customImg.height * cropRatio;
                     const sx = (customImg.width - sw) / 2;
                     const sy = (customImg.height - sh) / 2;
-                    ctx.clearRect(0, 0, size, size);
-                    ctx.drawImage(customImg, sx, sy, sw, sh, 0, 0, size, size);
-                    applyAppIconAndManifest(canvas.toDataURL("image/png"));
+
+                    ctx512.clearRect(0, 0, 512, 512);
+                    ctx512.drawImage(customImg, sx, sy, sw, sh, 0, 0, 512, 512);
+
+                    ctx192.clearRect(0, 0, 192, 192);
+                    ctx192.drawImage(canvas512, 0, 0, 192, 192);
+
+                    applyAppIconAndManifest(canvas512.toDataURL("image/png"), canvas192.toDataURL("image/png"));
                 } catch (e) {}
             };
             customImg.src = "./app-icon.png";
@@ -862,25 +908,54 @@
 
         /* كشف هل اللعبة تعمل حالياً كتطبيق مثبّت (Standalone PWA) أم عبر رابط المتصفح */
         function isRunningAsStandaloneApp() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const hasAppParam = urlParams.get("app") === "1" || urlParams.get("source") === "pwa";
+
             const isStandaloneMedia =
                 window.matchMedia &&
                 (window.matchMedia("(display-mode: standalone)").matches ||
-                    window.matchMedia("(display-mode: fullscreen)").matches);
+                    window.matchMedia("(display-mode: fullscreen)").matches ||
+                    window.matchMedia("(display-mode: minimal-ui)").matches ||
+                    window.matchMedia("(display-mode: window-controls-overlay)").matches);
+
             const isIosStandalone = window.navigator.standalone === true;
             const isAndroidTrustedApp = document.referrer && document.referrer.includes("android-app://");
-            return Boolean(isStandaloneMedia || isIosStandalone || isAndroidTrustedApp);
+
+            return Boolean(hasAppParam || isStandaloneMedia || isIosStandalone || isAndroidTrustedApp);
         }
 
-        /* إخفاء جميع عناصر التثبيت نهائياً عندما تكون اللعبة مفتوحة كتطبيق مثبّت */
+        /* إخفاء جميع عناصر التثبيت نهائياً عندما تكون اللعبة مفتوحة كتطبيق مثبّت وإظهارها فقط في الرابط */
         function applyInstallVisibility() {
             const modal = document.getElementById("installWelcomeModal");
             const headerBtn = document.getElementById("headerInstallBtn");
+
             if (isRunningAsStandaloneApp()) {
-                if (modal) modal.classList.add("hidden");
-                if (headerBtn) headerBtn.classList.add("hidden");
+                if (modal) {
+                    modal.classList.add("hidden");
+                    modal.style.display = "none";
+                }
+                if (headerBtn) {
+                    headerBtn.classList.add("hidden");
+                    headerBtn.style.display = "none";
+                }
             } else {
-                if (headerBtn) headerBtn.classList.remove("hidden");
-                if (modal) modal.classList.remove("hidden");
+                if (headerBtn) {
+                    headerBtn.classList.remove("hidden");
+                    headerBtn.style.display = "";
+                }
+                if (modal) {
+                    modal.classList.remove("hidden");
+                    modal.style.display = "";
+                }
+            }
+        }
+
+        // إعادة التحقق عند العودة للتطبيق من الخلفية أو تغيّر وضع العرض
+        window.addEventListener("pageshow", applyInstallVisibility);
+        if (window.matchMedia) {
+            const standaloneQuery = window.matchMedia("(display-mode: standalone)");
+            if (typeof standaloneQuery.addEventListener === "function") {
+                standaloneQuery.addEventListener("change", applyInstallVisibility);
             }
         }
 
@@ -907,13 +982,18 @@
 
         function updateSmartInstallButtonText() {
             const btnText = document.getElementById("smartInstallBtnText");
+            const readyBadge = document.getElementById("androidAutoReadyBadge");
             if (!btnText) return;
+
             if (isAppleMobileDevice()) {
-                btnText.textContent = "طريقة التثبيت على الآيفون والآيباد";
+                btnText.textContent = "عرض طريقة التثبيت على الآيفون والآيباد";
+                if (readyBadge) readyBadge.classList.add("hidden");
             } else if (deferredInstallPrompt) {
                 btnText.textContent = "تثبيت التطبيق تلقائياً الآن";
+                if (readyBadge) readyBadge.classList.remove("hidden");
             } else {
                 btnText.textContent = "تثبيت التطبيق الآن";
+                if (readyBadge) readyBadge.classList.add("hidden");
             }
         }
 
@@ -960,7 +1040,14 @@
         document.getElementById("smartInstallBtn").addEventListener("click", async () => {
             playSound("click");
 
-            // 1) في الأندرويد أو المتصفحات الداعمة: تشغيل التثبيت التلقائي مباشرة
+            // 1) في أجهزة آبل (الآيفون والآيباد): عرض تعليمات التثبيت المرئية عبر سفاري
+            if (isAppleMobileDevice()) {
+                installPromoView.classList.add("hidden");
+                appleInstructionsView.classList.remove("hidden");
+                return;
+            }
+
+            // 2) في الأندرويد: تشغيل نافذة التثبيت التلقائي الفوري مباشرة
             if (deferredInstallPrompt) {
                 try {
                     deferredInstallPrompt.prompt();
@@ -976,15 +1063,8 @@
                 }
             }
 
-            // 2) في أجهزة آبل (الآيفون والآيباد): عرض تعليمات التثبيت المرئية
-            if (isAppleMobileDevice()) {
-                installPromoView.classList.add("hidden");
-                appleInstructionsView.classList.remove("hidden");
-                return;
-            }
-
-            // 3) في حال فتح الملف من بيئة معاينة قبل رفعه على رابط HTTPS في الأندرويد
-            installStatusNote.textContent = "التثبيت التلقائي يعمل مباشرة عند فتح رابط اللعبة عبر متصفح Chrome على جهاز الأندرويد (أو إذا كان التطبيق مثبتاً مسبقاً).";
+            // 3) تنبيه فقط في حال الفتح من معاينة أو متصفح داخلي (مثل واتساب) قبل فتحه في كروم
+            installStatusNote.textContent = "للتثبيت التلقائي على الأندرويد، افتح رابط اللعبة عبر متصفح Google Chrome (بشرط أن يكون الرابط HTTPS وليس مثبتاً مسبقاً).";
             installStatusNote.classList.remove("hidden");
         });
 
@@ -1115,8 +1195,6 @@
             p2Locked: false,
             roundResolved: false,
             isGameActive: false,
-            waitingForLandscape: false,
-            countdownCompleted: false,
             timeLeftMs: SECONDS_PER_ROUND * 1000,
             lastTickSec: SECONDS_PER_ROUND,
             timerInterval: null,
@@ -1131,7 +1209,7 @@
                     await screen.orientation.lock("landscape");
                 }
             } catch (err) {
-                // بعض المتصفحات مثل سفاري لا تسمح بالقفل البرمجي، فتتكفل شاشة التوجيه بذلك
+                // في حال عدم دعم القفل البرمجي (مثل الآيفون والآيباد)، يتكفل التدوير التلقائي بعرض اللعبة بالوضع العرضي فوراً
             }
         }
 
@@ -1143,43 +1221,47 @@
             } catch (err) {}
         }
 
-        /* التحقق من أن الشاشة بالوضع العرضي أثناء اللعب وإيقاف الوقت مؤقتاً إن كانت طولية */
-        function checkLandscapeForGame() {
-            const overlay = document.getElementById("rotateOverlay");
-            if (!gameState.isGameActive) {
-                overlay.classList.add("hidden");
-                return true;
+        /* فرض الوضع العرضي تلقائياً على شاشة اللعب والعد التنازلي والنتائج لكل الأجهزة (هواتف صغيرة وآيبادات) */
+        function syncGameLandscapeOrientation() {
+            const gameScreen = document.getElementById("gameScreen");
+            const countdownOverlay = document.getElementById("countdownOverlay");
+            const resultModal = document.getElementById("resultModal");
+            const brandSignature = document.getElementById("brandSignature");
+
+            const isInGameOrResult = gameState.isGameActive || !resultModal.classList.contains("hidden");
+            const isPortrait = window.innerHeight > window.innerWidth;
+            const shortSide = Math.min(window.innerWidth, window.innerHeight);
+            const isCompactLandscape = shortSide <= 520;
+
+            [gameScreen, countdownOverlay, resultModal].forEach((el) => {
+                if (!el) return;
+                if (isInGameOrResult && isPortrait) {
+                    el.classList.add("is-rotated");
+                } else {
+                    el.classList.remove("is-rotated");
+                }
+            });
+
+            if (isInGameOrResult && isCompactLandscape) {
+                gameScreen.classList.add("is-compact-landscape");
+            } else {
+                gameScreen.classList.remove("is-compact-landscape");
             }
 
-            const isPortrait = window.innerHeight > window.innerWidth;
-            if (isPortrait) {
-                overlay.classList.remove("hidden");
-                if (!gameState.waitingForLandscape) {
-                    gameState.waitingForLandscape = true;
-                    // إيقاف المؤقت والعد التنازلي مؤقتاً حتى يدير اللاعب الجهاز للوضع العرضي
-                    clearTimers();
-                    document.getElementById("countdownOverlay").classList.add("hidden");
+            // إخفاء التوقيع السفلي فقط أثناء التدوير التلقائي للهواتف حتى لا يتداخل مع أزرار اللاعبين
+            if (brandSignature) {
+                if (isInGameOrResult && isPortrait) {
+                    brandSignature.classList.add("hidden");
+                } else {
+                    brandSignature.classList.remove("hidden");
                 }
-                return false;
-            } else {
-                overlay.classList.add("hidden");
-                if (gameState.waitingForLandscape) {
-                    gameState.waitingForLandscape = false;
-                    if (!gameState.countdownCompleted) {
-                        runStartCountdown();
-                    } else if (!gameState.roundResolved) {
-                        startRoundTimer();
-                    } else {
-                        scheduleNextRound();
-                    }
-                }
-                return true;
             }
         }
 
         window.addEventListener("orientationchange", () => {
-            setTimeout(checkLandscapeForGame, 120);
+            setTimeout(syncGameLandscapeOrientation, 120);
         });
+
         function startGame(mode) {
             playSound("click");
             clearTimers();
@@ -1190,8 +1272,6 @@
             gameState.p1Score = 0;
             gameState.p2Score = 0;
             gameState.isGameActive = true;
-            gameState.waitingForLandscape = false;
-            gameState.countdownCompleted = false;
 
             document.getElementById("p1Score").textContent = "0";
             document.getElementById("p2Score").textContent = "0";
@@ -1204,10 +1284,8 @@
             document.getElementById("gameScreen").classList.remove("hidden");
 
             tryLockLandscape();
-
-            if (checkLandscapeForGame()) {
-                runStartCountdown();
-            }
+            syncGameLandscapeOrientation();
+            runStartCountdown();
         }
 
         function runStartCountdown() {
@@ -1219,7 +1297,7 @@
             let idx = 0;
 
             function step() {
-                if (gameState.waitingForLandscape) return;
+                if (!gameState.isGameActive) return;
                 textEl.textContent = steps[idx];
                 textEl.classList.remove("animate-pop");
                 void textEl.offsetWidth;
@@ -1237,7 +1315,6 @@
                 } else {
                     gameState.countdownTimeout = setTimeout(() => {
                         overlay.classList.add("hidden");
-                        gameState.countdownCompleted = true;
                         loadRound();
                     }, 450);
                 }
@@ -1254,13 +1331,12 @@
             clearTimers();
             stopConfetti();
             gameState.isGameActive = false;
-            gameState.waitingForLandscape = false;
             tryUnlockOrientation();
-            document.getElementById("rotateOverlay").classList.add("hidden");
             document.getElementById("countdownOverlay").classList.add("hidden");
             document.getElementById("gameScreen").classList.add("hidden");
             document.getElementById("resultModal").classList.add("hidden");
             document.getElementById("homeScreen").classList.remove("hidden");
+            syncGameLandscapeOrientation();
         }
 
         /* مسح جميع المؤقتات النشطة */
@@ -1367,7 +1443,7 @@
 
         /* تحميل الجولة الحالية وتجهيز السؤال والمؤقت */
         function loadRound() {
-            if (!gameState.isGameActive || gameState.waitingForLandscape) return;
+            if (!gameState.isGameActive) return;
 
             clearTimers();
             gameState.p1Locked = false;
@@ -1550,7 +1626,6 @@
         function showResults() {
             clearTimers();
             gameState.isGameActive = false;
-            document.getElementById("rotateOverlay").classList.add("hidden");
             playSound("win");
 
             const p1 = gameState.p1Score;
@@ -1582,6 +1657,7 @@
 
             launchConfetti();
             document.getElementById("resultModal").classList.remove("hidden");
+            syncGameLandscapeOrientation();
         }
 
         /* ========================================================
@@ -1653,7 +1729,7 @@
                 canvas.width = window.innerWidth;
                 canvas.height = window.innerHeight;
             }
-            checkLandscapeForGame();
+            syncGameLandscapeOrientation();
         });
     </script>
 </body>
