@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>لعبة التحدي للرياضيات | Tahadi Store</title>
+
+    <!-- إعدادات تطبيق الويب التقدمي (PWA) لأجهزة آبل والأندرويد -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Tahadi Math">
+    <meta name="application-name" content="Tahadi Math">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0b0f19">
+    <link id="appFavicon" rel="icon" type="image/png" href="">
+    <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
+
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- خطوط Cairo للعربية و Montserrat لاسم Tahadi Store -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* الإعدادات العامة والتصميم الحصري المنظم */
+        * {
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            max-height: 100dvh;
+            background-color: #0b0f19;
+            color: #f8fafc;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: manipulation;
+            position: fixed;
+            inset: 0;
+        }
+
+        /* خلفية فاخرة وهادئة بألوان داكنة متناسقة */
+        .luxury-bg {
+            background:
+                radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+                linear-gradient(180deg, #111827 0%, #0b0f19 60%, #070a12 100%);
+        }
+
+        /* البطاقات المنظمة في الشاشة الرئيسية */
+        .mode-card {
+            background: rgba(17, 24, 39, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            transition: transform 0.14s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .mode-card:hover {
+            border-color: rgba(212, 175, 55, 0.45);
+            background: rgba(24, 33, 52, 0.92);
+        }
+
+        .mode-card:active {
+            transform: scale(0.98);
+        }
+
+        /* البطاقة الخامسة الحصرية (التحدي الشامل) */
+        .mode-card-exclusive {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(17, 24, 39, 0.98) 100%);
+            border: 1.5px solid rgba(212, 175, 55, 0.5);
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(212, 175, 55, 0.2);
+            transition: transform 0.14s ease, border-color 0.2s ease;
+        }
+
+        .mode-card-exclusive:hover {
+            border-color: rgba(245, 196, 81, 0.85);
+        }
+
+        .mode-card-exclusive:active {
+            transform: scale(0.985);
+        }
+
+        /* شبكة الخانات الخمس بنفس الترتيب المستقيم الموحد على جميع الأجهزة (هاتف، آيباد، كمبيوتر) */
+        .modes-straight-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: repeat(5, minmax(0, 1fr));
+            gap: clamp(0.38rem, 1.35vh, 0.85rem);
+            width: 100%;
+            max-width: 44rem;
+            margin-inline: auto;
+            min-height: 0;
+        }
+
+        .mode-item {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            text-align: right;
+            padding: clamp(0.4rem, 1.35vh, 1rem) clamp(0.8rem, 2.5vw, 1.5rem);
+            gap: clamp(0.65rem, 2vw, 1.25rem);
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .mode-item-main {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: clamp(0.65rem, 2.2vw, 1.25rem);
+            min-width: 0;
+            flex: 1;
+        }
+
+        .mode-icon-box {
+            width: clamp(2.1rem, 5.2vh, 3.5rem);
+            height: clamp(2.1rem, 5.2vh, 3.5rem);
+            font-size: clamp(1.15rem, 2.8vh, 1.95rem);
+            flex-shrink: 0;
+        }
+
+        .mode-title {
+            font-size: clamp(0.9rem, 2.15vh, 1.32rem);
+            line-height: 1.2;
+        }
+
+        .mode-desc {
+            font-size: clamp(0.68rem, 1.4vh, 0.88rem);
+            line-height: 1.25;
+        }
+
+        /* أزرار الإجابات داخل حلبة اللعب (بنفس تصميم وألوان الواجهة الرئيسية الموحدة) */
+        .battle-btn {
+            transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+            font-variant-numeric: tabular-nums;
+            background: rgba(24, 33, 52, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 4px 0 #070a12;
+            color: #f8fafc;
+        }
+
+        .battle-btn:hover:not(:disabled) {
+            border-color: rgba(212, 175, 55, 0.5);
+            background: rgba(30, 41, 64, 0.96);
+        }
+
+        .battle-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #070a12;
+            background: rgba(34, 47, 74, 1);
+            border-color: rgba(245, 196, 81, 0.75);
+        }
+
+        .battle-btn-p1,
+        .battle-btn-p2 {
+            background: rgba(24, 33, 52, 0.92);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            box-shadow: 0 4px 0 #070a12;
+            color: #f8fafc;
+        }
+
+        .battle-btn-correct {
+            background: #14532d !important;
+            border-color: #4ade80 !important;
+            box-shadow: 0 4px 0 #052e16 !important;
+            color: #ffffff !important;
+        }
+
+        .battle-btn-wrong {
+            background: #7f1d1d !important;
+            border-color: #f87171 !important;
+            box-shadow: 0 4px 0 #450a0a !important;
+            color: #ffffff !important;
+        }
+
+        /* تخطيط حلبة اللعب التلقائي (يمين ويسار + السؤال في النص) */
+        .arena-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto 1fr;
+            grid-template-areas:
+                "center center"
+                "p1 p2";
+            gap: 0.75rem;
+            height: 100%;
+            min-height: 0;
+        }
+
+        @media (min-width: 768px), (orientation: landscape) and (min-width: 600px) {
+            .arena-grid {
+                grid-template-columns: minmax(0, 1fr) minmax(210px, 0.78fr) minmax(0, 1fr);
+                grid-template-rows: 1fr;
+                grid-template-areas: "p1 center p2";
+                gap: 1rem;
+                align-items: stretch;
+            }
+        }
+
+        .area-p1 { grid-area: p1; min-width: 0; min-height: 0; }
+        .area-center { grid-area: center; min-width: 0; min-height: 0; }
+        .area-p2 { grid-area: p2; min-width: 0; min-height: 0; }
+
+        /* خط اسم Tahadi Store أسفل اليمين */
+        .brand-text {
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.04em;
+        }
+
+        /* حركات بصرية خفيفة ومنضبطة */
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        @keyframes pulseFast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.22s ease-out forwards;
+        }
+
+        .animate-shake {
+            animation: shake 0.3s ease;
+        }
+
+        .animate-danger {
+            animation: pulseFast 0.5s infinite;
+        }
+
+        /* كانفاس الاحتفال */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 70;
+        }
+    </style>
+</head>
+<body class="luxury-bg relative flex flex-col">
+
+    <!-- كانفاس الاحتفال عند الفوز -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- ========================================================= -->
+    <!-- 1. شاشة التثبيت الترحيبية (ثابتة بدون تمرير، نفس التصميم الموحد) -->
+    <!-- ========================================================= -->
+    <div id="installWelcomeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05080f]/92 backdrop-blur-md">
+        <div class="relative w-full max-w-md rounded-3xl p-5 sm:p-6 bg-[#111827] border border-amber-400/30 shadow-[0_24px_60px_rgba(0,0,0,0.85)] text-center animate-pop">
+
+            <!-- زر الإغلاق (✕) -->
+            <button id="closeInstallModalBtn" aria-label="إغلاق"
+                class="absolute top-4 left-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white font-black text-base flex items-center justify-center transition-all active:scale-95">
+                ✕
+            </button>
+
+            <!-- العرض الأول: الشاشة الترحيبية للتثبيت -->
+            <div id="installPromoView">
+                <!-- معاينة أيقونة التطبيق بدون أي إطار أسود -->
+                <div class="w-20 h-20 mx-auto mb-3.5 rounded-[22px] overflow-hidden border border-amber-400/40 shadow-[0_10px_28px_rgba(0,0,0,0.65)] bg-[#220a4a] flex items-center justify-center">
+                    <img id="installModalIconPreview" alt="Tahadi Math Icon" class="w-full h-full object-cover" />
+                </div>
+
+                <h2 class="text-xl sm:text-2xl font-black text-white mb-1">ثبّت لعبة Tahadi Math</h2>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-5">
+                    استمتع بتجربة لعب سريعة بشاشة كاملة على جوالك أو الآيباد في أي وقت وبضغطة زر واحدة.
+                </p>
+
+                <!-- ملاحظة حالة التثبيت في حال عدم دعم التثبيت التلقائي في بيئة المعاينة -->
+                <div id="installStatusNote" class="hidden mb-4 p-3 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-200 text-xs leading-relaxed"></div>
+
+                <div class="flex flex-col gap-2.5">
+                    <button id="smartInstallBtn"
+                        class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base transition-all active:scale-95 shadow-lg">
+                        <span id="smartInstallBtnText">تثبيت التطبيق الآن</span>
+                    </button>
+                    <button id="skipInstallBtn"
+                        class="w-full py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs sm:text-sm border border-white/10 transition-all active:scale-95">
+                        الدخول مباشرة إلى اللعبة
+                    </button>
+                </div>
+            </div>
+
+            <!-- العرض الثاني: تعليمات التثبيت لأجهزة آبل (الآيفون والآيباد) -->
+            <div id="appleInstructionsView" class="hidden text-right">
+                <div class="flex items-center justify-between mb-3 pl-10">
+                    <div>
+                        <span class="text-[11px] font-bold text-amber-400">لأجهزة آبل (iPhone & iPad)</span>
+                        <h3 class="text-lg font-black text-white">طريقة التثبيت عبر سفاري</h3>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5 mb-5 text-xs sm:text-sm">
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#182032] border border-white/10">
+                        <span class="w-7 h-7 shrink-0 rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300 font-black flex items-center justify-center">1</span>
+                        <p class="text-slate-200 leading-snug">
+                            اضغط على زر <strong class="text-white">المشاركة</strong> في شريط متصفح Safari
+                            <span class="inline-flex items-center justify-center align-middle mx-1 w-6 h-6 rounded-md bg-white/10 text-amber-300">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
+                                </svg>
+                            </span>
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#182032] border border-white/10">
+                        <span class="w-7 h-7 shrink-0 rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300 font-black flex items-center justify-center">2</span>
+                        <p class="text-slate-200 leading-snug">
+                            اختر <strong class="text-amber-300">إضافة إلى الصفحة الرئيسية</strong> (Add to Home Screen).
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#182032] border border-white/10">
+                        <span class="w-7 h-7 shrink-0 rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300 font-black flex items-center justify-center">3</span>
+                        <p class="text-slate-200 leading-snug">
+                            اضغط على <strong class="text-white">إضافة (Add)</strong> بالأعلى، وستظهر اللعبة كتطبيق على جهازك.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button id="backToPromoBtn"
+                        class="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs sm:text-sm border border-white/10 transition-all active:scale-95">
+                        رجوع
+                    </button>
+                    <button id="doneInstallBtn"
+                        class="flex-1 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm transition-all active:scale-95">
+                        فهمت، ابدأ اللعب
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 2. الشاشة الرئيسية المنظمة والحصرية (تملأ الصفحة بتناسق كامل) -->
+    <!-- ========================================================= -->
+    <main id="homeScreen" class="relative z-10 h-[100dvh] w-full max-w-5xl mx-auto px-4 sm:px-6 pt-3 pb-11 sm:pb-12 flex flex-col justify-between overflow-hidden"
+        style="padding-top: max(0.85rem, env(safe-area-inset-top));">
+
+        <!-- الشريط العلوي -->
+        <header class="shrink-0 flex items-center justify-between gap-2 pb-2.5 border-b border-white/8">
+            <button onclick="openInstallModal(false)"
+                class="px-3.5 py-2 rounded-xl bg-[#161e2e] hover:bg-[#1e293b] border border-amber-400/35 text-amber-300 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all active:scale-95">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                </svg>
+                <span>تثبيت التطبيق</span>
+            </button>
+
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl bg-white/5 border border-white/8 text-xs font-semibold text-slate-300">
+                    20 جولة • 10 ثوانٍ لكل جولة
+                </span>
+                <button id="soundToggleBtn" onclick="toggleSound()" aria-label="الصوت"
+                    class="w-9 h-9 rounded-xl bg-[#161e2e] hover:bg-[#1e293b] border border-white/10 flex items-center justify-center text-base transition-all active:scale-95">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- ترويسة اللعبة -->
+        <section class="shrink-0 text-center my-1.5 sm:my-2.5">
+            <p class="text-[11px] sm:text-xs font-bold tracking-wide text-amber-400 mb-0.5">
+                تحدي ثنائي مباشر • الأسرع يحصد النقطة
+            </p>
+            <h1 class="font-black text-white tracking-tight" style="font-size: clamp(1.25rem, 3.2vh, 2rem);">
+                لعبة التحدي للرياضيات
+            </h1>
+        </section>
+
+        <!-- شبكة الخانات الخمس (نفس الشكل والترتيب المستقيم على كل الأجهزة) -->
+        <section class="modes-straight-grid flex-1 min-h-0 py-1">
+
+            <!-- 1. جدول الضرب (1 - 12) -->
+            <button onclick="startGame('mul')" class="mode-card mode-item relative rounded-2xl">
+                <div class="mode-item-main">
+                    <div class="mode-icon-box rounded-2xl bg-amber-400/12 border border-amber-400/30 flex items-center justify-center font-black text-amber-300">
+                        ×
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="mode-title font-extrabold text-white truncate">جدول الضرب</h2>
+                        <p class="mode-desc text-slate-400 mt-0.5 truncate">عشوائي من 1 إلى 12</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <span class="text-[11px] sm:text-xs font-bold text-slate-500">01</span>
+                    <span class="text-amber-400/75 text-base sm:text-lg font-bold">←</span>
+                </div>
+            </button>
+
+            <!-- 2. تحدي الجمع -->
+            <button onclick="startGame('add')" class="mode-card mode-item relative rounded-2xl">
+                <div class="mode-item-main">
+                    <div class="mode-icon-box rounded-2xl bg-amber-400/12 border border-amber-400/30 flex items-center justify-center font-black text-amber-300">
+                        +
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="mode-title font-extrabold text-white truncate">تحدي الجمع</h2>
+                        <p class="mode-desc text-slate-400 mt-0.5 truncate">مسائل جمع سريعة</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <span class="text-[11px] sm:text-xs font-bold text-slate-500">02</span>
+                    <span class="text-amber-400/75 text-base sm:text-lg font-bold">←</span>
+                </div>
+            </button>
+
+            <!-- 3. تحدي الطرح -->
+            <button onclick="startGame('sub')" class="mode-card mode-item relative rounded-2xl">
+                <div class="mode-item-main">
+                    <div class="mode-icon-box rounded-2xl bg-amber-400/12 border border-amber-400/30 flex items-center justify-center font-black text-amber-300">
+                        −
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="mode-title font-extrabold text-white truncate">تحدي الطرح</h2>
+                        <p class="mode-desc text-slate-400 mt-0.5 truncate">دقة وسرعة بديهة</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <span class="text-[11px] sm:text-xs font-bold text-slate-500">03</span>
+                    <span class="text-amber-400/75 text-base sm:text-lg font-bold">←</span>
+                </div>
+            </button>
+
+            <!-- 4. تحدي القسمة -->
+            <button onclick="startGame('div')" class="mode-card mode-item relative rounded-2xl">
+                <div class="mode-item-main">
+                    <div class="mode-icon-box rounded-2xl bg-amber-400/12 border border-amber-400/30 flex items-center justify-center font-black text-amber-300">
+                        ÷
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="mode-title font-extrabold text-white truncate">تحدي القسمة</h2>
+                        <p class="mode-desc text-slate-400 mt-0.5 truncate">أرقام صحيحة (1 - 12)</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <span class="text-[11px] sm:text-xs font-bold text-slate-500">04</span>
+                    <span class="text-amber-400/75 text-base sm:text-lg font-bold">←</span>
+                </div>
+            </button>
+
+            <!-- 5. الخانة الخامسة: التحدي الشامل العشوائي -->
+            <button onclick="startGame('mix')" class="mode-card-exclusive mode-item relative rounded-2xl">
+                <div class="mode-item-main">
+                    <div class="mode-icon-box rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shadow-md">
+                        ★
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="mode-title font-black text-white truncate">التحدي الشامل</h2>
+                        <p class="mode-desc text-slate-300 mt-0.5 truncate">ضرب وجمع وطرح وقسمة</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <span class="text-[11px] sm:text-xs font-bold text-amber-400/80">05</span>
+                    <span class="text-amber-300 text-base sm:text-lg font-bold">←</span>
+                </div>
+            </button>
+
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- 3. شاشة حلبة اللعب (نفس تصميم وألوان الواجهة الرئيسية الموحدة) -->
+    <!-- ========================================================= -->
+    <section id="gameScreen" class="hidden fixed inset-0 z-20 flex flex-col w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-11 sm:pb-12 overflow-hidden"
+        style="padding-top: max(0.85rem, env(safe-area-inset-top));">
+
+        <!-- الشريط العلوي للحلبة -->
+        <div class="shrink-0 flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-white/8">
+            <button onclick="exitToMenu()"
+                class="px-3.5 py-2 rounded-xl bg-[#161e2e] hover:bg-[#1e293b] border border-white/10 text-slate-200 font-bold text-xs sm:text-sm transition-all active:scale-95">
+                ✕ خروج
+            </button>
+
+            <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#161e2e] border border-amber-400/25 text-xs sm:text-sm font-bold">
+                <span id="currentModeLabel" class="text-amber-300">الضرب</span>
+                <span class="text-slate-600">|</span>
+                <span class="text-slate-300">الجولة <span id="roundCurrent" class="text-white font-black">1</span> / <span id="roundTotal">20</span></span>
+            </div>
+
+            <button id="gameSoundBtn" onclick="toggleSound()" aria-label="الصوت"
+                class="w-9 h-9 rounded-xl bg-[#161e2e] hover:bg-[#1e293b] border border-white/10 flex items-center justify-center text-base transition-all active:scale-95">
+                🔊
+            </button>
+        </div>
+
+        <!-- شبكة الحلبة: اللاعب 1 يمين — السؤال والعداد في المنتصف — اللاعب 2 يسار -->
+        <div class="arena-grid flex-1">
+
+            <!-- اللاعب 1 (يمين) -->
+            <div class="area-p1 mode-card flex flex-col rounded-2xl sm:rounded-3xl p-3 sm:p-5">
+                <div class="flex items-center justify-between gap-2 mb-2.5 pb-2.5 border-b border-white/8">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-amber-400/15 border border-amber-400/35 text-amber-300 font-black text-xs flex items-center justify-center">1</span>
+                        <span class="font-extrabold text-sm sm:text-base text-white">اللاعب 1</span>
+                    </div>
+                    <div class="px-3 py-0.5 rounded-lg bg-amber-400/12 border border-amber-400/30 text-amber-300 font-black text-base sm:text-xl" id="p1Score">0</div>
+                </div>
+
+                <div class="h-7 flex items-center justify-center mb-2">
+                    <span id="p1StatusBadge" class="hidden"></span>
+                </div>
+
+                <div id="p1Answers" class="flex-1 grid grid-cols-2 gap-2.5 sm:gap-3 content-center"></div>
+            </div>
+
+            <!-- المنتصف: السؤال + العداد الدائري -->
+            <div class="area-center mode-card-exclusive flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl p-3 sm:p-5 text-center">
+                <!-- العداد الدائري -->
+                <div id="timerRingWrap" class="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mb-2 sm:mb-4">
+                    <svg class="w-full h-full -rotate-90" viewBox="0 0 48 48">
+                        <circle cx="24" cy="24" r="20" stroke="rgba(255,255,255,0.08)" stroke-width="4" fill="none" />
+                        <circle id="timerRingCircle" cx="24" cy="24" r="20" stroke="#fbbf24" stroke-width="4" fill="none"
+                            stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="0"
+                            style="transition: stroke-dashoffset 0.05s linear, stroke 0.2s ease;" />
+                    </svg>
+                    <span id="timerNumber" class="absolute font-black text-lg sm:text-xl text-white">10</span>
+                </div>
+
+                <span class="text-[11px] sm:text-xs font-bold text-amber-300/80 mb-1.5">المسألة الحالية</span>
+
+                <!-- نص السؤال -->
+                <div id="centerQuestion" dir="ltr"
+                    class="font-black text-white tracking-wider py-2.5 px-4 rounded-2xl bg-[#0b0f19] border border-white/10 w-full"
+                    style="font-size: clamp(1.5rem, 4vw, 2.5rem);">
+                    6 × 7 = ?
+                </div>
+            </div>
+
+            <!-- اللاعب 2 (يسار) -->
+            <div class="area-p2 mode-card flex flex-col rounded-2xl sm:rounded-3xl p-3 sm:p-5">
+                <div class="flex items-center justify-between gap-2 mb-2.5 pb-2.5 border-b border-white/8">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-amber-400/15 border border-amber-400/35 text-amber-300 font-black text-xs flex items-center justify-center">2</span>
+                        <span class="font-extrabold text-sm sm:text-base text-white">اللاعب 2</span>
+                    </div>
+                    <div class="px-3 py-0.5 rounded-lg bg-amber-400/12 border border-amber-400/30 text-amber-300 font-black text-base sm:text-xl" id="p2Score">0</div>
+                </div>
+
+                <div class="h-7 flex items-center justify-center mb-2">
+                    <span id="p2StatusBadge" class="hidden"></span>
+                </div>
+
+                <div id="p2Answers" class="flex-1 grid grid-cols-2 gap-2.5 sm:gap-3 content-center"></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- شاشة العد التنازلي قبل بدء الجولة الأولى (3.. 2.. 1.. انطلق!) -->
+    <div id="countdownOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-[#05080f]/85 backdrop-blur-sm">
+        <div id="countdownText" class="text-6xl sm:text-8xl font-black text-amber-400 drop-shadow-[0_10px_30px_rgba(251,191,36,0.35)]">
+            3
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 4. نافذة النتائج النهائية -->
+    <!-- ========================================================= -->
+    <div id="resultModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05080f]/90 backdrop-blur-md">
+        <div class="w-full max-w-md rounded-3xl p-6 bg-[#111827] border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.8)] text-center animate-pop">
+            <div id="winnerEmoji" class="text-5xl mb-2">🏆</div>
+            <h2 id="winnerTitle" class="text-2xl sm:text-3xl font-black text-white mb-1">فاز اللاعب 1!</h2>
+            <p id="winnerSubtitle" class="text-xs sm:text-sm text-slate-400 mb-5">أداء رائع في التحدي!</p>
+
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="p-3.5 rounded-2xl bg-[#182032] border border-white/10">
+                    <div class="text-xs font-bold text-amber-300 mb-1">اللاعب 1</div>
+                    <div id="finalP1Score" class="text-3xl font-black text-white">0</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[#182032] border border-white/10">
+                    <div class="text-xs font-bold text-amber-300 mb-1">اللاعب 2</div>
+                    <div id="finalP2Score" class="text-3xl font-black text-white">0</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <button onclick="restartCurrentGame()"
+                    class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base transition-all active:scale-95">
+                    إعادة التحدي
+                </button>
+                <button onclick="exitToMenu()"
+                    class="w-full py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-200 font-bold text-sm border border-white/10 transition-all active:scale-95">
+                    العودة للقائمة الرئيسية
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 5. اسم العلامة التجارية (Tahadi Store) نص صافي بدون أي خلفية -->
+    <!-- ========================================================= -->
+    <div id="brandSignature" class="fixed bottom-2.5 right-4 z-40 pointer-events-none select-none">
+        <span class="brand-text text-white/90 font-extrabold text-xs sm:text-sm tracking-wide">
+            Tahadi Store
+        </span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- السكربت الكامل لمنطق اللعبة، الصوتيات، ونظام التثبيت الذكي -->
+    <!-- ========================================================= -->
+    <script>
+        /* ========================================================
+           1. إنشاء أيقونة التطبيق بدون أي إطار أسود + إعداد PWA
+              باسم التطبيق بالإنجليزية (Tahadi Math) عند التثبيت
+           ======================================================== */
+        function drawFallbackAppIcon(ctx, size) {
+            // خلفية بنفسجية ملكية كاملة تملأ كامل الأيقونة (بدون أي إطار أسود)
+            const bgGrad = ctx.createRadialGradient(size * 0.5, size * 0.35, size * 0.05, size * 0.5, size * 0.5, size * 0.72);
+            bgGrad.addColorStop(0, "#4c1d95");
+            bgGrad.addColorStop(0.55, "#2b0b5e");
+            bgGrad.addColorStop(1, "#160536");
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, size, size);
+
+            // توهج ناعم في المنتصف
+            const glow = ctx.createRadialGradient(size * 0.5, size * 0.42, 0, size * 0.5, size * 0.42, size * 0.38);
+            glow.addColorStop(0, "rgba(251, 191, 36, 0.28)");
+            glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, size, size);
+
+            // رسم الدرع المركزي
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(size * 0.5, size * 0.14);
+            ctx.lineTo(size * 0.76, size * 0.22);
+            ctx.lineTo(size * 0.72, size * 0.52);
+            ctx.quadraticCurveTo(size * 0.68, size * 0.66, size * 0.5, size * 0.72);
+            ctx.quadraticCurveTo(size * 0.32, size * 0.66, size * 0.28, size * 0.52);
+            ctx.lineTo(size * 0.24, size * 0.22);
+            ctx.closePath();
+
+            const shieldGrad = ctx.createLinearGradient(0, size * 0.14, 0, size * 0.72);
+            shieldGrad.addColorStop(0, "#3b1768");
+            shieldGrad.addColorStop(1, "#120726");
+            ctx.fillStyle = shieldGrad;
+            ctx.fill();
+            ctx.lineWidth = size * 0.02;
+            ctx.strokeStyle = "#f59e0b";
+            ctx.stroke();
+            ctx.restore();
+
+            // نص VS بتدرج ناري وثلجي داخل الدرع
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = `900 ${Math.round(size * 0.22)}px Montserrat, sans-serif`;
+
+            // حرف V بلون ناري
+            const vGrad = ctx.createLinearGradient(0, size * 0.28, 0, size * 0.52);
+            vGrad.addColorStop(0, "#fde047");
+            vGrad.addColorStop(0.5, "#f97316");
+            vGrad.addColorStop(1, "#ef4444");
+            ctx.fillStyle = vGrad;
+            ctx.fillText("V", size * 0.42, size * 0.41);
+
+            // حرف S بلون أزرق متوهج
+            const sGrad = ctx.createLinearGradient(0, size * 0.28, 0, size * 0.52);
+            sGrad.addColorStop(0, "#e0f2fe");
+            sGrad.addColorStop(0.5, "#38bdf8");
+            sGrad.addColorStop(1, "#2563eb");
+            ctx.fillStyle = sGrad;
+            ctx.fillText("S", size * 0.58, size * 0.41);
+            ctx.restore();
+
+            // رموز العمليات الحسابية الأربعة (× + − ÷)
+            const symbols = [
+                { txt: "×", x: 0.23, color: "#fb7185" },
+                { txt: "+", x: 0.41, color: "#38bdf8" },
+                { txt: "−", x: 0.59, color: "#fb923c" },
+                { txt: "÷", x: 0.77, color: "#c084fc" }
+            ];
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = `900 ${Math.round(size * 0.13)}px Montserrat, sans-serif`;
+            symbols.forEach((sym) => {
+                ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+                ctx.beginPath();
+                ctx.arc(size * sym.x, size * 0.62, size * 0.075, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.lineWidth = size * 0.008;
+                ctx.strokeStyle = sym.color;
+                ctx.stroke();
+
+                ctx.fillStyle = sym.color;
+                ctx.fillText(sym.txt, size * sym.x, size * 0.625);
+            });
+            ctx.restore();
+
+            // اسم TAHADI بالأسفل بخط واضح وقوي
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = `900 ${Math.round(size * 0.145)}px Montserrat, sans-serif`;
+            ctx.fillStyle = "#ffffff";
+            ctx.shadowColor = "rgba(0,0,0,0.65)";
+            ctx.shadowBlur = size * 0.025;
+            ctx.fillText("TAHADI", size * 0.5, size * 0.83);
+
+            ctx.font = `800 ${Math.round(size * 0.052)}px Montserrat, sans-serif`;
+            ctx.fillStyle = "#fbbf24";
+            ctx.shadowBlur = 0;
+            ctx.fillText("MATH CHALLENGE", size * 0.5, size * 0.925);
+            ctx.restore();
+        }
+
+        function applyAppIconAndManifest(iconDataUrl) {
+            try {
+                // تحديث أيقونة المتصفح وأيقونة الآيفون والآيباد ومعاينة شاشة التثبيت
+                const favicon = document.getElementById("appFavicon");
+                const appleIcon = document.getElementById("appleTouchIcon");
+                const previewImg = document.getElementById("installModalIconPreview");
+
+                if (favicon) favicon.href = iconDataUrl;
+                if (appleIcon) appleIcon.href = iconDataUrl;
+                if (previewImg) previewImg.src = iconDataUrl;
+
+                // إزالة أي manifest قديم قبل إضافة الجديد
+                const oldManifest = document.getElementById("dynamicPwaManifest");
+                if (oldManifest) oldManifest.remove();
+
+                // إعداد ملف التثبيت (الاسم بالإنجليزية عند التثبيت كتطبيق)
+                const manifest = {
+                    name: "Tahadi Math Challenge",
+                    short_name: "Tahadi Math",
+                    description: "Two-player Math Challenge: Multiplication, Addition, Subtraction & Division",
+                    start_url: ".",
+                    display: "standalone",
+                    background_color: "#0b0f19",
+                    theme_color: "#0b0f19",
+                    orientation: "any",
+                    icons: [
+                        {
+                            src: iconDataUrl,
+                            sizes: "512x512",
+                            type: "image/png",
+                            purpose: "any maskable"
+                        }
+                    ]
+                };
+
+                const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+                const link = document.createElement("link");
+                link.id = "dynamicPwaManifest";
+                link.rel = "manifest";
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (err) {
+                console.warn("Manifest setup skipped:", err);
+            }
+        }
+
+        (function setupDynamicAppIconAndManifest() {
+            const size = 512;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+
+            // رسم الأيقونة الكاملة أولاً فوراً (بدون أي حواف سوداء)
+            drawFallbackAppIcon(ctx, size);
+            applyAppIconAndManifest(canvas.toDataURL("image/png"));
+
+            // إذا قمت بوضع ملف صورة الأيقونة باسم app-icon.png بجانب ملف اللعبة،
+            // سيقوم الكود تلقائياً بقص الإطار الأسود منها بالكامل وملء الأيقونة بها
+            const customIcon = new Image();
+            customIcon.onload = () => {
+                try {
+                    const cropRatio = 0.145; // قص الإطار الأسود الخارجي تلقائياً
+                    const sx = customIcon.width * cropRatio;
+                    const sy = customIcon.height * cropRatio;
+                    const sw = customIcon.width * (1 - cropRatio * 2);
+                    const sh = customIcon.height * (1 - cropRatio * 2);
+                    ctx.clearRect(0, 0, size, size);
+                    ctx.drawImage(customIcon, sx, sy, sw, sh, 0, 0, size, size);
+                    applyAppIconAndManifest(canvas.toDataURL("image/png"));
+                } catch (e) {}
+            };
+            customIcon.src = "app-icon.png";
+        })();
+
+        /* كشف أجهزة آبل (الآيفون والآيباد) */
+        function isAppleMobileDevice() {
+            const ua = navigator.userAgent || "";
+            return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        }
+
+        /* التقاط حدث التثبيت التلقائي في الأندرويد (beforeinstallprompt) */
+        let deferredInstallPrompt = null;
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updateSmartInstallButtonText();
+        });
+
+        window.addEventListener("appinstalled", () => {
+            deferredInstallPrompt = null;
+            closeInstallModal();
+        });
+
+        function updateSmartInstallButtonText() {
+            const btnText = document.getElementById("smartInstallBtnText");
+            if (!btnText) return;
+            if (isAppleMobileDevice()) {
+                btnText.textContent = "طريقة التثبيت على الآيفون والآيباد";
+            } else if (deferredInstallPrompt) {
+                btnText.textContent = "تثبيت التطبيق تلقائياً الآن";
+            } else {
+                btnText.textContent = "تثبيت التطبيق الآن";
+            }
+        }
+
+        /* ========================================================
+           2. التحكم بشاشة التثبيت الترحيبية
+              - الأندرويد: تثبيت تلقائي مباشر (بدون خطوات يدوية)
+              - آبل (آيفون وآيباد): تعليمات التثبيت عبر سفاري
+           ======================================================== */
+        const installWelcomeModal = document.getElementById("installWelcomeModal");
+        const installPromoView = document.getElementById("installPromoView");
+        const appleInstructionsView = document.getElementById("appleInstructionsView");
+        const installStatusNote = document.getElementById("installStatusNote");
+
+        function closeInstallModal() {
+            installWelcomeModal.classList.add("hidden");
+        }
+
+        function openInstallModal(showAppleDirect = false) {
+            installWelcomeModal.classList.remove("hidden");
+            installStatusNote.classList.add("hidden");
+            updateSmartInstallButtonText();
+
+            if (showAppleDirect) {
+                installPromoView.classList.add("hidden");
+                appleInstructionsView.classList.remove("hidden");
+            } else {
+                installPromoView.classList.remove("hidden");
+                appleInstructionsView.classList.add("hidden");
+            }
+        }
+
+        document.getElementById("closeInstallModalBtn").addEventListener("click", closeInstallModal);
+        document.getElementById("skipInstallBtn").addEventListener("click", closeInstallModal);
+        document.getElementById("doneInstallBtn").addEventListener("click", closeInstallModal);
+
+        document.getElementById("backToPromoBtn").addEventListener("click", () => {
+            playSound("click");
+            appleInstructionsView.classList.add("hidden");
+            installPromoView.classList.remove("hidden");
+        });
+
+        /* عند الضغط على زر التثبيت الرئيسي */
+        document.getElementById("smartInstallBtn").addEventListener("click", async () => {
+            playSound("click");
+
+            // 1) في الأندرويد أو المتصفحات الداعمة: تشغيل التثبيت التلقائي مباشرة
+            if (deferredInstallPrompt) {
+                try {
+                    deferredInstallPrompt.prompt();
+                    const { outcome } = await deferredInstallPrompt.userChoice;
+                    if (outcome === "accepted") {
+                        closeInstallModal();
+                    }
+                    deferredInstallPrompt = null;
+                    updateSmartInstallButtonText();
+                    return;
+                } catch (err) {
+                    console.warn("Install prompt error:", err);
+                }
+            }
+
+            // 2) في أجهزة آبل (الآيفون والآيباد): عرض تعليمات التثبيت المرئية
+            if (isAppleMobileDevice()) {
+                installPromoView.classList.add("hidden");
+                appleInstructionsView.classList.remove("hidden");
+                return;
+            }
+
+            // 3) في حال فتح الملف من بيئة معاينة قبل رفعه على رابط HTTPS في الأندرويد
+            installStatusNote.textContent = "التثبيت التلقائي يعمل مباشرة عند فتح رابط اللعبة عبر متصفح Chrome على جهاز الأندرويد (أو إذا كان التطبيق مثبتاً مسبقاً).";
+            installStatusNote.classList.remove("hidden");
+        });
+
+        updateSmartInstallButtonText();
+
+        /* ========================================================
+           3. محرك الصوتيات (Web Audio API)
+           ======================================================== */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === "click") {
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(720, now + 0.05);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === "countdown") {
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(440, now);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } else if (type === "go") {
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(880, now);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                } else if (type === "correct") {
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.06);
+                    osc.frequency.setValueAtTime(783.99, now + 0.12);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === "wrong") {
+                    osc.type = "sawtooth";
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.linearRampToValueAtTime(125, now + 0.18);
+                    gain.gain.setValueAtTime(0.13, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } else if (type === "tick") {
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(900, now);
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (type === "win") {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                        const o = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        o.type = "triangle";
+                        o.frequency.setValueAtTime(freq, now + idx * 0.1);
+                        g.gain.setValueAtTime(0.16, now + idx * 0.1);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.28);
+                        o.connect(g);
+                        g.connect(ctx.destination);
+                        o.start(now + idx * 0.1);
+                        o.stop(now + idx * 0.1 + 0.28);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = soundEnabled ? "🔊" : "🔇";
+            document.getElementById("soundToggleBtn").textContent = icon;
+            document.getElementById("gameSoundBtn").textContent = icon;
+            if (soundEnabled) playSound("click");
+        }
+
+        /* ========================================================
+           4. منطق لعبة التحدي (20 جولة × 10 ثوانٍ)
+           ======================================================== */
+        const TOTAL_ROUNDS = 20;
+        const SECONDS_PER_ROUND = 10;
+        const RING_CIRCUMFERENCE = 2 * Math.PI * 20;
+
+        const MODE_NAMES = {
+            mul: "جدول الضرب",
+            add: "تحدي الجمع",
+            sub: "تحدي الطرح",
+            div: "تحدي القسمة",
+            mix: "التحدي الشامل"
+        };
+
+        let gameState = {
+            mode: "mul",
+            round: 1,
+            p1Score: 0,
+            p2Score: 0,
+            currentAnswer: 0,
+            p1Locked: false,
+            p2Locked: false,
+            roundResolved: false,
+            timeLeftMs: SECONDS_PER_ROUND * 1000,
+            lastTickSec: SECONDS_PER_ROUND,
+            timerInterval: null,
+            nextRoundTimeout: null,
+            countdownTimeout: null
+        };
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generateQuestion(mode) {
+            let activeOp = mode;
+            if (mode === "mix") {
+                const ops = ["mul", "add", "sub", "div"];
+                activeOp = ops[randInt(0, ops.length - 1)];
+            }
+
+            let a, b, answer, symbol;
+
+            if (activeOp === "mul") {
+                a = randInt(1, 12);
+                b = randInt(1, 12);
+                answer = a * b;
+                symbol = "×";
+            } else if (activeOp === "add") {
+                a = randInt(2, 50);
+                b = randInt(2, 50);
+                answer = a + b;
+                symbol = "+";
+            } else if (activeOp === "sub") {
+                a = randInt(10, 70);
+                b = randInt(1, a);
+                answer = a - b;
+                symbol = "−";
+            } else {
+                b = randInt(1, 12);
+                answer = randInt(1, 12);
+                a = b * answer;
+                symbol = "÷";
+            }
+
+            const optionsSet = new Set([answer]);
+            let guard = 0;
+            while (optionsSet.size < 4 && guard < 60) {
+                guard++;
+                let wrong;
+                const strat = randInt(1, 3);
+                if (activeOp === "mul" && strat === 1) {
+                    wrong = answer + (Math.random() < 0.5 ? a : -a);
+                } else if (strat === 2) {
+                    wrong = answer + randInt(-5, 5);
+                } else {
+                    wrong = answer + randInt(-12, 12);
+                }
+                if (wrong >= 0 && wrong !== answer) optionsSet.add(wrong);
+            }
+
+            let fallback = answer + 1;
+            while (optionsSet.size < 4) {
+                if (!optionsSet.has(fallback)) optionsSet.add(fallback);
+                fallback++;
+            }
+
+            return {
+                text: `${a} ${symbol} ${b} = ?`,
+                answer,
+                options: Array.from(optionsSet).sort(() => Math.random() - 0.5)
+            };
+        }
+
+        function startGame(mode) {
+            playSound("click");
+            clearTimers();
+            stopConfetti();
+
+            gameState.mode = mode;
+            gameState.round = 1;
+            gameState.p1Score = 0;
+            gameState.p2Score = 0;
+
+            document.getElementById("p1Score").textContent = "0";
+            document.getElementById("p2Score").textContent = "0";
+            document.getElementById("roundCurrent").textContent = "1";
+            document.getElementById("roundTotal").textContent = TOTAL_ROUNDS;
+            document.getElementById("currentModeLabel").textContent = MODE_NAMES[mode];
+
+            document.getElementById("homeScreen").classList.add("hidden");
+            document.getElementById("resultModal").classList.add("hidden");
+            document.getElementById("gameScreen").classList.remove("hidden");
+
+            runStartCountdown();
+        }
+
+        function runStartCountdown() {
+            const overlay = document.getElementById("countdownOverlay");
+            const textEl = document.getElementById("countdownText");
+            overlay.classList.remove("hidden");
+
+            const steps = ["3", "2", "1", "انطلق!"];
+            let idx = 0;
+
+            function step() {
+                textEl.textContent = steps[idx];
+                textEl.classList.remove("animate-pop");
+                void textEl.offsetWidth;
+                textEl.classList.add("animate-pop");
+
+                if (idx < 3) {
+                    playSound("countdown");
+                } else {
+                    playSound("go");
+                }
+
+                idx++;
+                if (idx < steps.length) {
+                    gameState.countdownTimeout = setTimeout(step, 520);
+                } else {
+                    gameState.countdownTimeout = setTimeout(() => {
+                        overlay.classList.add("hidden");
+                        loadRound();
+                    }, 450);
+                }
+            }
+            step();
+        }
+
+        function restartCurrentGame() {
+            startGame(gameState.mode);
+        }
+
+        function exitToMenu() {
+            playSound("click");
+            clearTimers();
+            stopConfetti();
+            document.getElementById("countdownOverlay").classList.add("hidden");
+            document.getElementById("gameScreen").classList.add("hidden");
+            document.getElementById("resultModal").classList.add("hidden");
+            document.getElementById("homeScreen").classList.remove("hidden");
+        }
+
+        function clearTimers() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+            if (gameState.nextRoundTimeout) {
+                clearTimeout(gameState.nextRoundTimeout);
+                gameState.nextRoundTimeout = null;
+            }
+            if (gameState.countdownTimeout) {
+                clearTimeout(gameState.countdownTimeout);
+                gameState.countdownTimeout = null;
+            }
+        }
+
+        function loadRound() {
+            clearTimers();
+
+            gameState.p1Locked = false;
+            gameState.p2Locked = false;
+            gameState.roundResolved = false;
+            gameState.timeLeftMs = SECONDS_PER_ROUND * 1000;
+            gameState.lastTickSec = SECONDS_PER_ROUND;
+
+            document.getElementById("roundCurrent").textContent = gameState.round;
+            hideStatusBadges();
+
+            const q = generateQuestion(gameState.mode);
+            gameState.currentAnswer = q.answer;
+
+            document.getElementById("centerQuestion").textContent = q.text;
+
+            renderPlayerAnswers(1, q.options);
+            renderPlayerAnswers(2, q.options);
+
+            updateTimerUI();
+            startRoundTimer();
+        }
+
+        function renderPlayerAnswers(playerNum, options) {
+            const container = document.getElementById(playerNum === 1 ? "p1Answers" : "p2Answers");
+            container.innerHTML = "";
+
+            const teamClass = playerNum === 1 ? "battle-btn-p1" : "battle-btn-p2";
+
+            options.forEach((val) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.dataset.value = val;
+                btn.className = `battle-btn ${teamClass} py-3.5 sm:py-6 rounded-2xl text-2xl sm:text-4xl font-black w-full`;
+                btn.textContent = val;
+
+                btn.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    handlePlayerAnswer(playerNum, val, btn);
+                });
+
+                container.appendChild(btn);
+            });
+        }
+
+        function handlePlayerAnswer(playerNum, selectedValue, clickedBtn) {
+            if (gameState.roundResolved) return;
+            if (playerNum === 1 && gameState.p1Locked) return;
+            if (playerNum === 2 && gameState.p2Locked) return;
+
+            const isCorrect = Number(selectedValue) === gameState.currentAnswer;
+
+            if (isCorrect) {
+                gameState.roundResolved = true;
+                clearTimers();
+                playSound("correct");
+
+                if (playerNum === 1) {
+                    gameState.p1Score++;
+                    document.getElementById("p1Score").textContent = gameState.p1Score;
+                    showStatusBadge(1, "إجابة صحيحة +1", "bg-emerald-500/20 border border-emerald-400/40 text-emerald-300");
+                    showStatusBadge(2, "سبقك المنافس", "bg-white/5 border border-white/10 text-slate-400");
+                } else {
+                    gameState.p2Score++;
+                    document.getElementById("p2Score").textContent = gameState.p2Score;
+                    showStatusBadge(2, "إجابة صحيحة +1", "bg-emerald-500/20 border border-emerald-400/40 text-emerald-300");
+                    showStatusBadge(1, "سبقك المنافس", "bg-white/5 border border-white/10 text-slate-400");
+                }
+
+                highlightCorrectAnswers();
+                scheduleNextRound();
+            } else {
+                playSound("wrong");
+                clickedBtn.classList.add("battle-btn-wrong", "animate-shake");
+
+                if (playerNum === 1) {
+                    gameState.p1Locked = true;
+                    disablePlayerButtons(1);
+                    showStatusBadge(1, "إجابة خاطئة", "bg-rose-500/20 border border-rose-400/40 text-rose-300");
+                } else {
+                    gameState.p2Locked = true;
+                    disablePlayerButtons(2);
+                    showStatusBadge(2, "إجابة خاطئة", "bg-rose-500/20 border border-rose-400/40 text-rose-300");
+                }
+
+                if (gameState.p1Locked && gameState.p2Locked) {
+                    gameState.roundResolved = true;
+                    clearTimers();
+                    highlightCorrectAnswers();
+                    scheduleNextRound();
+                }
+            }
+        }
+
+        function disablePlayerButtons(playerNum) {
+            const container = document.getElementById(playerNum === 1 ? "p1Answers" : "p2Answers");
+            Array.from(container.children).forEach((btn) => {
+                btn.disabled = true;
+                if (!btn.classList.contains("battle-btn-wrong") && !btn.classList.contains("battle-btn-correct")) {
+                    btn.classList.add("opacity-35");
+                }
+            });
+        }
+
+        function highlightCorrectAnswers() {
+            [1, 2].forEach((p) => {
+                const container = document.getElementById(p === 1 ? "p1Answers" : "p2Answers");
+                Array.from(container.children).forEach((btn) => {
+                    btn.disabled = true;
+                    if (Number(btn.dataset.value) === gameState.currentAnswer) {
+                        btn.classList.remove("opacity-35");
+                        btn.classList.add("battle-btn-correct");
+                    } else if (!btn.classList.contains("battle-btn-wrong")) {
+                        btn.classList.add("opacity-25");
+                    }
+                });
+            });
+        }
+
+        function showStatusBadge(playerNum, text, colorClasses) {
+            const badge = document.getElementById(playerNum === 1 ? "p1StatusBadge" : "p2StatusBadge");
+            badge.textContent = text;
+            badge.className = `text-xs font-bold px-3 py-1 rounded-full animate-pop ${colorClasses}`;
+        }
+
+        function hideStatusBadges() {
+            document.getElementById("p1StatusBadge").classList.add("hidden");
+            document.getElementById("p2StatusBadge").classList.add("hidden");
+        }
+
+        function startRoundTimer() {
+            const stepMs = 50;
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeftMs -= stepMs;
+                if (gameState.timeLeftMs <= 0) {
+                    gameState.timeLeftMs = 0;
+                    updateTimerUI();
+                    handleTimeOut();
+                    return;
+                }
+
+                const sec = Math.ceil(gameState.timeLeftMs / 1000);
+                if (sec !== gameState.lastTickSec) {
+                    gameState.lastTickSec = sec;
+                    if (sec <= 3) playSound("tick");
+                }
+
+                updateTimerUI();
+            }, stepMs);
+        }
+
+        function updateTimerUI() {
+            const sec = Math.ceil(gameState.timeLeftMs / 1000);
+            const ratio = gameState.timeLeftMs / (SECONDS_PER_ROUND * 1000);
+            const offset = RING_CIRCUMFERENCE * (1 - ratio);
+
+            const circle = document.getElementById("timerRingCircle");
+            const numEl = document.getElementById("timerNumber");
+            const wrapEl = document.getElementById("timerRingWrap");
+
+            numEl.textContent = sec;
+            circle.style.strokeDashoffset = offset;
+
+            if (sec <= 3) {
+                circle.style.stroke = "#f87171";
+                numEl.className = "absolute font-black text-lg sm:text-xl text-rose-400";
+                wrapEl.classList.add("animate-danger");
+            } else {
+                circle.style.stroke = "#fbbf24";
+                numEl.className = "absolute font-black text-lg sm:text-xl text-white";
+                wrapEl.classList.remove("animate-danger");
+            }
+        }
+
+        function handleTimeOut() {
+            if (gameState.roundResolved) return;
+            gameState.roundResolved = true;
+            clearTimers();
+            playSound("wrong");
+            showStatusBadge(1, "انتهى الوقت", "bg-amber-400/20 border border-amber-400/40 text-amber-300");
+            showStatusBadge(2, "انتهى الوقت", "bg-amber-400/20 border border-amber-400/40 text-amber-300");
+            highlightCorrectAnswers();
+            scheduleNextRound();
+        }
+
+        function scheduleNextRound() {
+            gameState.nextRoundTimeout = setTimeout(() => {
+                if (gameState.round >= TOTAL_ROUNDS) {
+                    showResults();
+                } else {
+                    gameState.round++;
+                    loadRound();
+                }
+            }, 1050);
+        }
+
+        function showResults() {
+            clearTimers();
+            playSound("win");
+
+            const p1 = gameState.p1Score;
+            const p2 = gameState.p2Score;
+
+            document.getElementById("finalP1Score").textContent = p1;
+            document.getElementById("finalP2Score").textContent = p2;
+
+            const titleEl = document.getElementById("winnerTitle");
+            const subEl = document.getElementById("winnerSubtitle");
+            const emojiEl = document.getElementById("winnerEmoji");
+
+            if (p1 > p2) {
+                emojiEl.textContent = "🏆";
+                titleEl.textContent = "فاز اللاعب 1!";
+                titleEl.className = "text-2xl sm:text-3xl font-black text-amber-300 mb-1";
+                subEl.textContent = `أداء متميز في ${MODE_NAMES[gameState.mode]}`;
+            } else if (p2 > p1) {
+                emojiEl.textContent = "🏆";
+                titleEl.textContent = "فاز اللاعب 2!";
+                titleEl.className = "text-2xl sm:text-3xl font-black text-amber-300 mb-1";
+                subEl.textContent = `أداء متميز في ${MODE_NAMES[gameState.mode]}`;
+            } else {
+                emojiEl.textContent = "🤝";
+                titleEl.textContent = "تعادل مثير!";
+                titleEl.className = "text-2xl sm:text-3xl font-black text-white mb-1";
+                subEl.textContent = "مستوى متقارب جداً — العبوا جولة فاصلة!";
+            }
+
+            launchConfetti();
+            document.getElementById("resultModal").classList.remove("hidden");
+        }
+
+        /* ========================================================
+           5. تأثير الاحتفال الهادئ (ذهبي وأبيض وسماوي)
+           ======================================================== */
+        let confettiAnimId = null;
+        let confettiParticles = [];
+
+        function launchConfetti() {
+            const canvas = document.getElementById("confettiCanvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ["#fbbf24", "#fde68a", "#38bdf8", "#f8fafc"];
+            confettiParticles = [];
+
+            for (let i = 0; i < 85; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * -canvas.height,
+                    w: randInt(5, 10),
+                    h: randInt(7, 13),
+                    color: colors[randInt(0, colors.length - 1)],
+                    vx: (Math.random() - 0.5) * 2.4,
+                    vy: Math.random() * 3 + 2,
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 6
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confettiParticles.forEach((p) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+                    if (p.y > canvas.height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                confettiAnimId = requestAnimationFrame(draw);
+            }
+
+            stopConfetti();
+            draw();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+            const canvas = document.getElementById("confettiCanvas");
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        window.addEventListener("resize", () => {
+            const canvas = document.getElementById("confettiCanvas");
+            if (confettiAnimId) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+    </script>
+</body>
+</html>
