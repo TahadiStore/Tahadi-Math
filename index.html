@@ -803,15 +803,15 @@
             background: linear-gradient(165deg, var(--surface) 0%, var(--bg-deep) 100%);
             border: 1px solid var(--border-gold);
             border-radius: 24px;
-            padding: clamp(18px, 3vh, 26px) clamp(16px, 4vw, 24px);
+            padding: clamp(16px, 2.8vh, 26px) clamp(16px, 4vw, 24px);
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: clamp(10px, 2vh, 16px);
+            gap: clamp(8px, 1.8vh, 14px);
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-            overflow: hidden;
+            overflow-y: auto;
         }
 
         .close-x-btn {
@@ -2110,7 +2110,14 @@
            ======================================================== */
         function registerOfflineServiceWorker() {
             if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-                navigator.serviceWorker.register("./sw.js").catch(() => {});
+                navigator.serviceWorker
+                    .register("./sw.js", { updateViaCache: "none" })
+                    .then((reg) => {
+                        if (reg && typeof reg.update === "function") {
+                            reg.update().catch(() => {});
+                        }
+                    })
+                    .catch(() => {});
             }
         }
 
