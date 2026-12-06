@@ -3,844 +3,1178 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>لعبة التحدي للرياضيات | Tahadi Store</title>
+    <title>Tahadi Math | لعبة التحدي للرياضيات</title>
 
-    <!-- إعدادات تطبيق الويب التقدمي (PWA) لأجهزة آبل والأندرويد -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Tahadi Math">
+    <!-- إعدادات التطبيق المثبّت (PWA) لأجهزة أندرويد وآبل -->
     <meta name="application-name" content="Tahadi Math">
+    <meta name="apple-mobile-web-app-title" content="Tahadi Math">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#0b0f19">
-    <link id="appFavicon" rel="icon" type="image/png" href="">
-    <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0b1120">
 
-    <!-- مكتبة Tailwind CSS مع تفعيل التنسيق الداخلي الاحتياطي تلقائياً عند عدم توفر الإنترنت -->
-    <script src="https://cdn.tailwindcss.com" onerror="document.documentElement.classList.add('offline-styles')"></script>
+    <!-- روابط الأيقونة وملف التثبيت (يتم توليدها وربطها تلقائياً بالأسفل) -->
+    <link id="dynamicManifest" rel="manifest" href="">
+    <link id="dynamicFavicon" rel="icon" type="image/png" href="">
+    <link id="dynamicAppleIcon" rel="apple-touch-icon" sizes="180x180" href="">
 
-    <!-- خطوط Cairo للعربية و Montserrat لاسم Tahadi Store -->
+    <!-- خطوط اختيارية عند توفر الإنترنت مع خطوط بديلة مدمجة للعمل بدون إنترنت -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
 
     <style>
-        /* الإعدادات العامة والتصميم الحصري المنظم (مع خطوط بديلة للعمل بدون إنترنت) */
+        /* ========================================================
+           المتغيرات والألوان الموحدة للتطبيق (كحلي داكن + ذهبي فاخر)
+           ======================================================== */
+        :root {
+            --bg-main: #0b1120;
+            --bg-deep: #060a14;
+            --surface: #111a2e;
+            --surface-2: #17233c;
+            --surface-hover: #1e2d4d;
+            --border: rgba(148, 163, 184, 0.18);
+            --border-gold: rgba(245, 188, 66, 0.45);
+            --gold: #f5bc42;
+            --gold-light: #fde68a;
+            --gold-dark: #b45309;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
         * {
-            font-family: 'Cairo', 'Tahoma', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
             -webkit-user-select: none;
-            box-sizing: border-box;
         }
 
         html, body {
-            margin: 0;
-            padding: 0;
             width: 100%;
             height: 100dvh;
+            height: 100vh;
             overflow: hidden;
             overscroll-behavior: none;
-            background-color: #0b0f19;
-            color: #ffffff;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+            touch-action: manipulation;
         }
 
-        /* خلفية فاخرة موحدة وهادئة */
-        .luxury-bg {
-            background: radial-gradient(circle at 50% 0%, #161f33 0%, #0b0f19 65%, #070a12 100%);
+        body {
+            background:
+                radial-gradient(circle at 50% 0%, rgba(245, 188, 66, 0.08), transparent 52%),
+                radial-gradient(circle at 50% 100%, rgba(30, 58, 138, 0.18), transparent 60%),
+                linear-gradient(180deg, var(--bg-main) 0%, var(--bg-deep) 100%);
+            position: fixed;
+            inset: 0;
         }
 
-        .brand-text {
-            font-family: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif;
-            letter-spacing: 0.04em;
+        .hidden {
+            display: none !important;
         }
 
-        /* بطاقات الأوضاع والحلبة بنفس التصميم والألوان الموحدة */
+        /* إخفاء نافذة وزر التثبيت تلقائياً عند فتح اللعبة كتطبيق مثبّت */
+        @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+            #installWelcomeModal,
+            #openInstallBtn {
+                display: none !important;
+            }
+        }
+
+        body.is-installed-app #installWelcomeModal,
+        body.is-installed-app #openInstallBtn {
+            display: none !important;
+        }
+
+        /* ========================================================
+           الشاشة الرئيسية الثابتة بدون تمرير (متناسقة على كل الشاشات)
+           ======================================================== */
+        #menuScreen {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)) 16px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .menu-header {
+            width: 100%;
+            max-width: 44rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+            padding-bottom: 6px;
+        }
+
+        .title-block {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .main-title {
+            font-size: clamp(1.15rem, 3.2vw, 1.65rem);
+            font-weight: 900;
+            color: var(--text-main);
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        .main-title span {
+            color: var(--gold);
+        }
+
+        .main-subtitle {
+            font-size: clamp(0.72rem, 1.9vw, 0.88rem);
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            height: 38px;
+            padding: 0 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.96);
+        }
+
+        .icon-btn.gold-btn {
+            border-color: var(--border-gold);
+            background: rgba(245, 188, 66, 0.12);
+            color: var(--gold-light);
+        }
+
+        .icon-btn.square {
+            width: 38px;
+            padding: 0;
+        }
+
+        /* قائمة الخانات الخمس المستقيمة والمنظمة (نفس الشكل على كل الأجهزة) */
+        .modes-list {
+            width: 100%;
+            max-width: 44rem;
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: repeat(5, minmax(0, 1fr));
+            gap: clamp(8px, 1.5vh, 14px);
+            padding: 6px 0;
+        }
+
         .mode-card {
-            background: linear-gradient(145deg, #131b2c 0%, #0f1624 100%);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
-            transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+            color: var(--text-main);
+            padding: 0 clamp(14px, 3vw, 22px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            text-align: right;
+            font-family: inherit;
+            transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+            position: relative;
+            overflow: hidden;
         }
 
         .mode-card:hover {
-            border-color: rgba(251, 191, 36, 0.42);
+            border-color: var(--border-gold);
+            background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface-hover) 100%);
         }
 
         .mode-card:active {
             transform: scale(0.985);
         }
 
-        .mode-card-exclusive {
-            background: linear-gradient(145deg, #1a2338 0%, #111827 100%);
-            border: 1px solid rgba(251, 191, 36, 0.38);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(251, 191, 36, 0.05);
-            transition: transform 0.16s ease, border-color 0.2s ease;
+        .mode-card.featured {
+            border-color: var(--border-gold);
+            background: linear-gradient(135deg, rgba(245, 188, 66, 0.16) 0%, rgba(17, 26, 46, 0.96) 65%);
         }
 
-        .mode-card-exclusive:hover {
-            border-color: rgba(251, 191, 36, 0.65);
-        }
-
-        .mode-card-exclusive:active {
-            transform: scale(0.985);
-        }
-
-        /* قائمة الخانات الخمس المستقيمة (نفس الترتيب على جميع الأجهزة) */
-        .modes-straight-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            grid-template-rows: repeat(5, minmax(0, 1fr));
-            gap: clamp(0.45rem, 1.3vh, 0.85rem);
-            width: 100%;
-            max-width: 44rem;
-            margin-inline: auto;
-        }
-
-        .mode-item {
+        .mode-right {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            padding: clamp(0.5rem, 1.4vh, 1rem) clamp(0.85rem, 2.5vw, 1.35rem);
-            text-align: right;
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-        }
-
-        .mode-item-main {
-            display: flex;
-            align-items: center;
-            gap: clamp(0.65rem, 2vw, 1rem);
+            gap: clamp(10px, 2.5vw, 16px);
             min-width: 0;
-            flex: 1;
         }
 
-        .mode-icon-box {
-            width: clamp(2.4rem, 6vh, 3.3rem);
-            height: clamp(2.4rem, 6vh, 3.3rem);
-            font-size: clamp(1.25rem, 3.2vh, 1.8rem);
-            flex-shrink: 0;
-        }
-
-        .mode-title {
-            font-size: clamp(0.95rem, 2.3vh, 1.25rem);
-            line-height: 1.25;
-        }
-
-        .mode-desc {
-            font-size: clamp(0.7rem, 1.6vh, 0.85rem);
-            line-height: 1.2;
-        }
-
-        /* تخطيط حلبة اللعب بالوضع العرضي دائماً (اللاعب 1 يمين — السؤال في النص — اللاعب 2 يسار) */
-        .arena-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr) minmax(0, 1.15fr);
-            grid-template-areas: "p1 center p2";
-            gap: clamp(0.5rem, 1.5vw, 1.1rem);
-            min-height: 0;
-            height: 100%;
-        }
-
-        .area-p1 { grid-area: p1; min-height: 0; }
-        .area-center { grid-area: center; min-height: 0; }
-        .area-p2 { grid-area: p2; min-height: 0; }
-
-        /* أزرار الإجابات الموحدة مع تصميم اللعبة */
-        .battle-btn {
-            background: #182235;
-            border: 1.5px solid rgba(255, 255, 255, 0.12);
-            color: #ffffff;
-            font-weight: 900;
-            font-size: clamp(1.1rem, 3.2vw, 1.85rem);
-            border-radius: 1rem;
-            padding: clamp(0.55rem, 2.2vh, 1.2rem) 0.5rem;
+        .mode-symbol {
+            width: clamp(42px, 6.2vh, 56px);
+            height: clamp(42px, 6.2vh, 56px);
+            border-radius: 14px;
+            background: rgba(245, 188, 66, 0.12);
+            border: 1px solid rgba(245, 188, 66, 0.35);
+            color: var(--gold);
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
-            box-shadow: 0 5px 0 rgba(5, 8, 15, 0.75);
-            cursor: pointer;
-            touch-action: manipulation;
+            font-size: clamp(1.35rem, 3.2vh, 1.85rem);
+            font-weight: 900;
+            flex-shrink: 0;
         }
 
-        .battle-btn:hover:not(:disabled) {
-            border-color: rgba(251, 191, 36, 0.55);
-            background: #1e2a42;
+        .mode-card.featured .mode-symbol {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+            color: #0b1120;
+            border-color: var(--gold-light);
+            font-size: clamp(1rem, 2.4vh, 1.25rem);
+        }
+
+        .mode-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        .mode-title {
+            font-size: clamp(0.98rem, 2.3vh, 1.25rem);
+            font-weight: 900;
+            color: var(--text-main);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mode-desc {
+            font-size: clamp(0.72rem, 1.65vh, 0.88rem);
+            font-weight: 700;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mode-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .mode-num {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.75rem, 1.7vh, 0.9rem);
+            font-weight: 800;
+            color: var(--gold);
+            opacity: 0.9;
+        }
+
+        .mode-arrow {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-light);
+            font-size: 0.9rem;
+            font-weight: 900;
+        }
+
+        /* شريط التذييل مع نص Tahadi Store الصافي أسفل اليمين */
+        .menu-footer {
+            width: 100%;
+            max-width: 44rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .brand-watermark {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.82rem, 2vw, 0.96rem);
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            color: var(--gold-light);
+            opacity: 0.92;
+            direction: ltr;
+        }
+
+        .rules-pill {
+            font-size: clamp(0.7rem, 1.8vw, 0.82rem);
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* ========================================================
+           حلبة اللعب (الوضع العرضي دائماً: يمين لاعب 1 - وسط السؤال - يسار لاعب 2)
+           ======================================================== */
+        #gameScreen {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 50% 50%, rgba(245, 188, 66, 0.07), transparent 65%),
+                linear-gradient(180deg, var(--bg-main) 0%, var(--bg-deep) 100%);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 20;
+        }
+
+        /* التدوير العرضي التلقائي عندما يكون الجهاز ممسوكاً بالطول */
+        #gameScreen.force-landscape {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 100dvh;
+            height: 100vw;
+            transform: translate(-50%, -50%) rotate(90deg);
+            transform-origin: center center;
+        }
+
+        .game-topbar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 14px;
+            background: rgba(11, 17, 32, 0.85);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            gap: 8px;
+        }
+
+        .topbar-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mode-badge {
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(245, 188, 66, 0.14);
+            border: 1px solid var(--border-gold);
+            color: var(--gold-light);
+            font-size: clamp(0.75rem, 1.9vw, 0.9rem);
+            font-weight: 800;
+        }
+
+        .round-badge {
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: clamp(0.75rem, 1.9vw, 0.9rem);
+            font-weight: 800;
+        }
+
+        .arena-grid {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr minmax(140px, 0.82fr) 1fr;
+            gap: clamp(8px, 1.6vw, 16px);
+            padding: clamp(8px, 1.6vh, 14px) clamp(10px, 2vw, 18px);
+            align-items: stretch;
+        }
+
+        .player-panel {
+            background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: clamp(8px, 1.6vh, 14px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: clamp(6px, 1.2vh, 10px);
+            min-height: 0;
+        }
+
+        .player-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .player-name {
+            font-size: clamp(0.85rem, 2.2vh, 1.08rem);
+            font-weight: 900;
+            color: var(--gold-light);
+        }
+
+        .player-score {
+            min-width: 38px;
+            padding: 2px 10px;
+            border-radius: 10px;
+            background: rgba(245, 188, 66, 0.14);
+            border: 1px solid var(--border-gold);
+            color: var(--gold);
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.95rem, 2.5vh, 1.25rem);
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .options-grid {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: clamp(6px, 1.3vh, 12px);
+        }
+
+        .battle-btn {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: linear-gradient(180deg, #1b2a47 0%, #111c33 100%);
+            color: var(--text-main);
+            font-family: 'Montserrat', 'Cairo', sans-serif;
+            font-size: clamp(1.15rem, 4.2vh, 2rem);
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+            box-shadow: 0 4px 0 rgba(2, 6, 23, 0.65);
         }
 
         .battle-btn:active:not(:disabled) {
-            transform: translateY(3px);
-            box-shadow: 0 2px 0 rgba(5, 8, 15, 0.75);
+            transform: translateY(2px) scale(0.98);
         }
 
         .battle-btn:disabled {
+            opacity: 0.7;
             cursor: default;
         }
 
-        .battle-btn.btn-correct {
-            background: #065f46 !important;
-            border-color: #34d399 !important;
+        .battle-btn.correct {
+            background: linear-gradient(180deg, #10b981 0%, #047857 100%) !important;
+            border-color: #6ee7b7 !important;
             color: #ffffff !important;
-            box-shadow: 0 0 18px rgba(52, 211, 153, 0.35) !important;
+            opacity: 1 !important;
         }
 
-        .battle-btn.btn-wrong {
-            background: #7f1d1d !important;
-            border-color: #fb7185 !important;
+        .battle-btn.wrong {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%) !important;
+            border-color: #fca5a5 !important;
             color: #ffffff !important;
+            opacity: 1 !important;
         }
 
-        .battle-btn.btn-dim {
-            opacity: 0.38;
+        /* المنطقة الوسطى (العداد الدائري + السؤال) */
+        .center-stage {
+            background: linear-gradient(180deg, rgba(17, 26, 46, 0.95) 0%, rgba(11, 17, 32, 0.98) 100%);
+            border: 1px solid var(--border-gold);
+            border-radius: 20px;
+            padding: clamp(8px, 1.8vh, 16px) 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-evenly;
+            text-align: center;
+            min-height: 0;
+            position: relative;
         }
 
-        /* فرض الوضع العرضي التلقائي على شاشات اللعب عند حمل الجهاز بالطول */
-        .landscape-stage.force-rotated {
-            position: fixed !important;
-            top: 50% !important;
-            left: 50% !important;
-            right: auto !important;
-            bottom: auto !important;
-            width: 100dvh !important;
-            height: 100vw !important;
-            max-width: none !important;
-            transform: translate(-50%, -50%) rotate(90deg) !important;
-            transform-origin: center center !important;
-            padding: 0.65rem 1rem 0.75rem 1rem !important;
+        .timer-wrap {
+            position: relative;
+            width: clamp(58px, 15vh, 88px);
+            height: clamp(58px, 15vh, 88px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
 
-        /* ضغط المسافات تلقائياً في الشاشات العرضية المنخفضة (الهواتف بالعرض) */
-        @media (max-height: 460px) and (orientation: landscape) {
-            #gameScreen {
-                padding-top: 0.45rem !important;
-                padding-bottom: 0.6rem !important;
+        .timer-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .timer-track {
+            fill: none;
+            stroke: rgba(148, 163, 184, 0.18);
+            stroke-width: 7;
+        }
+
+        .timer-progress {
+            fill: none;
+            stroke: var(--gold);
+            stroke-width: 7;
+            stroke-linecap: round;
+            stroke-dasharray: 226.2;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.1s linear, stroke 0.2s ease;
+        }
+
+        .timer-text {
+            position: absolute;
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(1.1rem, 3.6vh, 1.65rem);
+            font-weight: 900;
+            color: var(--gold-light);
+        }
+
+        .question-box {
+            width: 100%;
+            padding: clamp(8px, 1.8vh, 14px) 6px;
+            border-radius: 14px;
+            background: rgba(245, 188, 66, 0.08);
+            border: 1px solid rgba(245, 188, 66, 0.25);
+        }
+
+        .question-label {
+            font-size: clamp(0.68rem, 1.7vh, 0.82rem);
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .question-text {
+            font-family: 'Montserrat', 'Cairo', sans-serif;
+            font-size: clamp(1.35rem, 5.2vh, 2.35rem);
+            font-weight: 900;
+            color: var(--text-main);
+            direction: ltr;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+
+        .round-status {
+            font-size: clamp(0.72rem, 1.9vh, 0.88rem);
+            font-weight: 800;
+            color: var(--gold);
+            min-height: 1.3em;
+        }
+
+        .game-brand {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--gold-light);
+            opacity: 0.75;
+            direction: ltr;
+        }
+
+        /* ========================================================
+           شاشة العد التنازلي قبل البدء (3.. 2.. 1.. انطلق!)
+           ======================================================== */
+        #countdownOverlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(6, 10, 20, 0.9);
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            z-index: 40;
+        }
+
+        .countdown-number {
+            font-family: 'Montserrat', 'Cairo', sans-serif;
+            font-size: clamp(3rem, 14vh, 6rem);
+            font-weight: 900;
+            color: var(--gold);
+            text-shadow: 0 0 30px rgba(245, 188, 66, 0.5);
+        }
+
+        .countdown-sub {
+            font-size: clamp(0.95rem, 3vh, 1.25rem);
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        /* ========================================================
+           نافذة النتائج النهائية (متكيفة تلقائياً مع كل الشاشات بدون قص)
+           ======================================================== */
+        #resultModal {
+            position: absolute;
+            inset: 0;
+            background: rgba(6, 10, 20, 0.88);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(10px, 2.5vh, 22px);
+            z-index: 50;
+            overflow: hidden;
+        }
+
+        .result-card {
+            width: min(94%, 480px);
+            max-height: 94%;
+            background: linear-gradient(160deg, var(--surface) 0%, var(--bg-deep) 100%);
+            border: 1px solid var(--border-gold);
+            border-radius: clamp(16px, 3vh, 24px);
+            padding: clamp(12px, 2.8vh, 24px) clamp(14px, 3vw, 24px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(8px, 2vh, 16px);
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+        }
+
+        .result-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .winner-emoji {
+            font-size: clamp(2rem, 7vh, 3.4rem);
+            line-height: 1;
+        }
+
+        .winner-title {
+            font-size: clamp(1.1rem, 3.8vh, 1.7rem);
+            font-weight: 900;
+            color: var(--gold-light);
+            line-height: 1.2;
+        }
+
+        .winner-subtitle {
+            font-size: clamp(0.75rem, 2.2vh, 0.95rem);
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .result-scores {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(8px, 2vw, 14px);
+        }
+
+        .score-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: clamp(8px, 1.8vh, 14px) 10px;
+        }
+
+        .score-box.winner-highlight {
+            border-color: var(--border-gold);
+            background: rgba(245, 188, 66, 0.12);
+        }
+
+        .score-box-label {
+            font-size: clamp(0.75rem, 2vh, 0.92rem);
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .score-box-val {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(1.35rem, 5vh, 2.2rem);
+            font-weight: 900;
+            color: var(--gold);
+            line-height: 1.15;
+        }
+
+        .result-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(8px, 2vw, 12px);
+        }
+
+        .btn-primary, .btn-secondary {
+            height: clamp(40px, 7.5vh, 48px);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: clamp(0.82rem, 2.3vh, 0.98rem);
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: none;
+            transition: transform 0.1s ease;
+        }
+
+        .btn-primary:active, .btn-secondary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold) 0%, #d97706 100%);
+            color: #0b1120;
+        }
+
+        .btn-secondary {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        /* ترتيب أفقي مدمج لنتائج الشاشات العرضية القصيرة */
+        @media (max-height: 430px) {
+            .result-header {
+                flex-direction: row;
+                gap: 12px;
+                text-align: right;
             }
-            .game-topbar {
-                margin-bottom: 0.45rem !important;
-                padding-bottom: 0.4rem !important;
-            }
-            .player-card, .center-card {
-                padding: 0.55rem !important;
-            }
-            .player-header {
-                margin-bottom: 0.35rem !important;
-                padding-bottom: 0.35rem !important;
-            }
-            .status-slot {
-                height: 1.35rem !important;
-                margin-bottom: 0.25rem !important;
-            }
-            .battle-btn {
-                padding: 0.45rem 0.35rem !important;
-                font-size: clamp(1rem, 4.2vh, 1.45rem) !important;
-            }
         }
 
-        .landscape-stage.force-rotated .game-topbar {
-            margin-bottom: 0.45rem !important;
-            padding-bottom: 0.4rem !important;
-        }
-        .landscape-stage.force-rotated .player-card,
-        .landscape-stage.force-rotated .center-card {
-            padding: 0.55rem !important;
-        }
-        .landscape-stage.force-rotated .player-header {
-            margin-bottom: 0.35rem !important;
-            padding-bottom: 0.35rem !important;
-        }
-        .landscape-stage.force-rotated .status-slot {
-            height: 1.35rem !important;
-            margin-bottom: 0.25rem !important;
-        }
-        .landscape-stage.force-rotated .battle-btn {
-            padding: 0.5rem 0.35rem !important;
-            font-size: 1.25rem !important;
-        }
-
-        /* تنسيقات احتياطية شاملة تضمن عمل التصميم بالكامل بدون إنترنت حتى لو لم تُحمّل مكتبة Tailwind */
-        html.offline-styles .hidden { display: none !important; }
-        html.offline-styles .fixed { position: fixed; }
-        html.offline-styles .relative { position: relative; }
-        html.offline-styles .absolute { position: absolute; }
-        html.offline-styles .inset-0 { inset: 0; }
-        html.offline-styles .flex { display: flex; }
-        html.offline-styles .flex-col { flex-direction: column; }
-        html.offline-styles .flex-1 { flex: 1 1 0%; }
-        html.offline-styles .grid { display: grid; }
-        html.offline-styles .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        html.offline-styles .items-center { align-items: center; }
-        html.offline-styles .justify-center { justify-content: center; }
-        html.offline-styles .justify-between { justify-content: space-between; }
-        html.offline-styles .content-center { align-content: center; }
-        html.offline-styles .shrink-0 { flex-shrink: 0; }
-        html.offline-styles .text-center { text-align: center; }
-        html.offline-styles .text-right { text-align: right; }
-        html.offline-styles .w-full { width: 100%; }
-        html.offline-styles .h-\[100dvh\] { height: 100dvh; }
-        html.offline-styles .max-w-5xl { max-width: 64rem; margin-inline: auto; }
-        html.offline-styles .max-w-6xl { max-width: 72rem; margin-inline: auto; }
-        html.offline-styles .max-w-md { max-width: 28rem; }
-        html.offline-styles .mx-auto { margin-inline: auto; }
-        html.offline-styles .min-w-0 { min-width: 0; }
-        html.offline-styles .min-h-0 { min-height: 0; }
-        html.offline-styles .overflow-hidden { overflow: hidden; }
-        html.offline-styles .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        html.offline-styles .gap-2 { gap: 0.5rem; }
-        html.offline-styles .gap-2\.5 { gap: 0.625rem; }
-        html.offline-styles .gap-3 { gap: 0.75rem; }
-        html.offline-styles .p-3 { padding: 0.75rem; }
-        html.offline-styles .p-4 { padding: 1rem; }
-        html.offline-styles .p-5 { padding: 1.25rem; }
-        html.offline-styles .p-6 { padding: 1.5rem; }
-        html.offline-styles .px-3 { padding-inline: 0.75rem; }
-        html.offline-styles .px-3\.5 { padding-inline: 0.875rem; }
-        html.offline-styles .px-4 { padding-inline: 1rem; }
-        html.offline-styles .py-1 { padding-block: 0.25rem; }
-        html.offline-styles .py-1\.5 { padding-block: 0.375rem; }
-        html.offline-styles .py-2 { padding-block: 0.5rem; }
-        html.offline-styles .py-2\.5 { padding-block: 0.625rem; }
-        html.offline-styles .py-3 { padding-block: 0.75rem; }
-        html.offline-styles .py-3\.5 { padding-block: 0.875rem; }
-        html.offline-styles .pb-2\.5 { padding-bottom: 0.625rem; }
-        html.offline-styles .pb-11 { padding-bottom: 2.75rem; }
-        html.offline-styles .mb-1 { margin-bottom: 0.25rem; }
-        html.offline-styles .mb-2 { margin-bottom: 0.5rem; }
-        html.offline-styles .mb-2\.5 { margin-bottom: 0.625rem; }
-        html.offline-styles .mb-3 { margin-bottom: 0.75rem; }
-        html.offline-styles .mb-5 { margin-bottom: 1.25rem; }
-        html.offline-styles .mb-6 { margin-bottom: 1.5rem; }
-        html.offline-styles .rounded-xl { border-radius: 0.75rem; }
-        html.offline-styles .rounded-2xl { border-radius: 1rem; }
-        html.offline-styles .rounded-3xl { border-radius: 1.5rem; }
-        html.offline-styles .rounded-full { border-radius: 9999px; }
-        html.offline-styles .text-white { color: #ffffff; }
-        html.offline-styles .text-slate-200 { color: #e2e8f0; }
-        html.offline-styles .text-slate-300 { color: #cbd5e1; }
-        html.offline-styles .text-slate-400 { color: #94a3b8; }
-        html.offline-styles .text-slate-500 { color: #64748b; }
-        html.offline-styles .text-slate-950 { color: #020617; }
-        html.offline-styles .text-amber-300 { color: #fcd34d; }
-        html.offline-styles .text-amber-400 { color: #fbbf24; }
-        html.offline-styles .text-emerald-300 { color: #6ee7b7; }
-        html.offline-styles .text-rose-300 { color: #fda4af; }
-        html.offline-styles .text-rose-400 { color: #fb7185; }
-        html.offline-styles .font-bold { font-weight: 700; }
-        html.offline-styles .font-extrabold { font-weight: 800; }
-        html.offline-styles .font-black { font-weight: 900; }
-        html.offline-styles .text-xs { font-size: 0.75rem; }
-        html.offline-styles .text-sm { font-size: 0.875rem; }
-        html.offline-styles .text-base { font-size: 1rem; }
-        html.offline-styles .text-lg { font-size: 1.125rem; }
-        html.offline-styles .text-xl { font-size: 1.25rem; }
-        html.offline-styles .text-2xl { font-size: 1.5rem; }
-        html.offline-styles .text-3xl { font-size: 1.875rem; }
-        html.offline-styles .text-5xl { font-size: 3rem; }
-        html.offline-styles .text-6xl { font-size: 3.75rem; }
-        html.offline-styles .bg-amber-400 { background-color: #fbbf24; }
-        html.offline-styles .bg-\[\#111827\] { background-color: #111827; }
-        html.offline-styles .bg-\[\#161e2e\] { background-color: #161e2e; }
-        html.offline-styles .bg-\[\#182032\] { background-color: #182032; }
-        html.offline-styles .bg-\[\#0b0f19\] { background-color: #0b0f19; }
-        html.offline-styles .bg-\[\#05080f\]\/90,
-        html.offline-styles .bg-\[\#05080f\]\/92,
-        html.offline-styles .bg-\[\#05080f\]\/85 { background-color: rgba(5, 8, 15, 0.92); }
-        html.offline-styles .border { border: 1px solid rgba(255, 255, 255, 0.12); }
-        html.offline-styles .border-b { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-        html.offline-styles .w-6 { width: 1.5rem; }
-        html.offline-styles .h-6 { height: 1.5rem; }
-        html.offline-styles .w-9 { width: 2.25rem; }
-        html.offline-styles .h-9 { height: 2.25rem; }
-        html.offline-styles .w-14 { width: 3.5rem; }
-        html.offline-styles .h-14 { height: 3.5rem; }
-        html.offline-styles .w-20 { width: 5rem; }
-        html.offline-styles .h-20 { height: 5rem; }
-        html.offline-styles .z-10 { z-index: 10; }
-        html.offline-styles .z-20 { z-index: 20; }
-        html.offline-styles .z-40 { z-index: 40; }
-        html.offline-styles .z-50 { z-index: 50; }
-        html.offline-styles .bottom-2\.5 { bottom: 0.625rem; }
-        html.offline-styles .right-4 { right: 1rem; }
-        html.offline-styles .top-4 { top: 1rem; }
-        html.offline-styles .left-4 { left: 1rem; }
-        html.offline-styles .opacity-25 { opacity: 0.25; }
-        html.offline-styles .opacity-35 { opacity: 0.35; }
-        html.offline-styles .-rotate-90 { transform: rotate(-90deg); }
-        html.offline-styles .pointer-events-none { pointer-events: none; }
-        html.offline-styles button { cursor: pointer; }
-
-        /* حركات بصرية خفيفة ومنضبطة */
-        @keyframes popIn {
-            0% { transform: scale(0.92); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-6px); }
-            50% { transform: translateX(6px); }
-            75% { transform: translateX(-4px); }
-        }
-
-        @keyframes pulseFast {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.08); }
-        }
-
-        .animate-pop {
-            animation: popIn 0.22s ease-out forwards;
-        }
-
-        .animate-shake {
-            animation: shake 0.3s ease;
-        }
-
-        .animate-danger {
-            animation: pulseFast 0.5s infinite;
-        }
-
-        /* كانفاس الاحتفال */
         #confettiCanvas {
             position: fixed;
             inset: 0;
             width: 100%;
             height: 100%;
             pointer-events: none;
-            z-index: 70;
+            z-index: 60;
         }
 
-        /* إخفاء قائمة وزر التثبيت نهائياً على مستوى المتصفح عند فتح اللعبة كتطبيق مثبّت */
-        @media all and (display-mode: standalone),
-               all and (display-mode: fullscreen),
-               all and (display-mode: minimal-ui),
-               all and (display-mode: window-controls-overlay) {
-            #installWelcomeModal,
-            #headerInstallBtn {
-                display: none !important;
-                visibility: hidden !important;
-                pointer-events: none !important;
-            }
+        /* ========================================================
+           شاشة التثبيت الترحيبية الثابتة (تظهر في الرابط فقط)
+           ======================================================== */
+        #installWelcomeModal {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 10, 20, 0.92);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 80;
+            overflow: hidden;
+        }
+
+        .install-card {
+            width: min(100%, 440px);
+            max-height: 92dvh;
+            background: linear-gradient(165deg, var(--surface) 0%, var(--bg-deep) 100%);
+            border: 1px solid var(--border-gold);
+            border-radius: 24px;
+            padding: clamp(18px, 3vh, 26px) clamp(16px, 4vw, 24px);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: clamp(10px, 2vh, 16px);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+        }
+
+        .close-x-btn {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .install-icon-preview {
+            width: clamp(72px, 12vh, 92px);
+            height: clamp(72px, 12vh, 92px);
+            border-radius: 22px;
+            border: 2px solid var(--border-gold);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+            object-fit: cover;
+        }
+
+        .install-title {
+            font-size: clamp(1.15rem, 3vh, 1.45rem);
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .install-desc {
+            font-size: clamp(0.8rem, 2vh, 0.92rem);
+            color: var(--text-muted);
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .install-badge {
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
+        .install-main-btn {
+            width: 100%;
+            height: 48px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, var(--gold) 0%, #d97706 100%);
+            color: #0b1120;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(245, 188, 66, 0.25);
+        }
+
+        .install-skip-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 10px;
+        }
+
+        /* تعليمات التثبيت لأجهزة آبل (الآيفون والآيباد) */
+        .ios-steps-box {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: right;
+        }
+
+        .ios-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: clamp(0.78rem, 1.9vh, 0.88rem);
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            background: rgba(245, 188, 66, 0.18);
+            border: 1px solid var(--border-gold);
+            color: var(--gold);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .ios-note {
+            font-size: 0.74rem;
+            color: var(--gold-light);
+            font-weight: 700;
+            text-align: center;
+            padding-top: 4px;
+            border-top: 1px solid var(--border);
+        }
+
+        .status-toast {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--gold-light);
+            min-height: 1.2em;
         }
     </style>
 </head>
-<body class="luxury-bg relative flex flex-col">
+<body>
 
-    <!-- كانفاس الاحتفال عند الفوز -->
-    <canvas id="confettiCanvas"></canvas>
-
-    <!-- ========================================================= -->
-    <!-- 1. شاشة التثبيت الترحيبية (تظهر فقط في الرابط وتختفي عند التثبيت كتطبيق) -->
-    <!-- ========================================================= -->
-    <div id="installWelcomeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05080f]/92 backdrop-blur-md">
-        <div class="relative w-full max-w-md rounded-3xl p-5 sm:p-6 bg-[#111827] border border-amber-400/30 shadow-[0_24px_60px_rgba(0,0,0,0.85)] text-center animate-pop">
-
-            <!-- زر الإغلاق (✕) -->
-            <button id="closeInstallModalBtn" aria-label="إغلاق"
-                class="absolute top-4 left-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white font-black text-base flex items-center justify-center transition-all active:scale-95">
-                ✕
-            </button>
-
-            <!-- العرض الأول: الشاشة الترحيبية للتثبيت -->
-            <div id="installPromoView">
-                <!-- معاينة أيقونة التطبيق بدون أي إطار أسود -->
-                <div class="w-20 h-20 mx-auto mb-3.5 rounded-[22px] overflow-hidden border border-amber-400/40 shadow-[0_10px_28px_rgba(0,0,0,0.65)] bg-[#220a4a] flex items-center justify-center">
-                    <img id="installModalIconPreview" alt="Tahadi Math Icon" class="w-full h-full object-cover" />
-                </div>
-
-                <h2 class="text-xl sm:text-2xl font-black text-white mb-1">ثبّت لعبة Tahadi Math</h2>
-                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-5">
-                    استمتع بتجربة لعب سريعة بشاشة كاملة وبدون إنترنت على جوالك أو الآيباد في أي وقت وبضغطة زر واحدة.
-                </p>
-
-                <!-- شارة تأكيد جاهزية التثبيت التلقائي في الأندرويد -->
-                <div id="androidAutoReadyBadge" class="hidden mb-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold">
-                    <span>✓</span>
-                    <span>التثبيت التلقائي جاهز على جهازك</span>
-                </div>
-
-                <!-- ملاحظة حالة التثبيت في حال فتح الرابط داخل متصفح داخلي أو معاينة -->
-                <div id="installStatusNote" class="hidden mb-4 p-3 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-200 text-xs leading-relaxed"></div>
-
-                <div class="flex flex-col gap-2.5">
-                    <button id="smartInstallBtn"
-                        class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base transition-all active:scale-95 shadow-lg">
-                        <span id="smartInstallBtnText">تثبيت التطبيق الآن</span>
-                    </button>
-                    <button id="skipInstallBtn"
-                        class="w-full py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs sm:text-sm border border-white/10 transition-all active:scale-95">
-                        الدخول مباشرة إلى اللعبة
-                    </button>
-                </div>
+    <!-- ========================================================
+         1. الشاشة الرئيسية (ثابتة ومتناسقة على جميع الأجهزة)
+         ======================================================== -->
+    <main id="menuScreen">
+        <header class="menu-header">
+            <div class="title-block">
+                <h1 class="main-title">تحدي <span>الرياضيات</span> لشخصين</h1>
+                <p class="main-subtitle">20 جولة حماسية • 10 ثوانٍ لكل جولة</p>
             </div>
-
-            <!-- العرض الثاني: تعليمات التثبيت لأجهزة آبل (الآيفون والآيباد) -->
-            <div id="appleInstructionsView" class="hidden text-right">
-                <div class="flex items-center justify-between mb-3 pl-10">
-                    <div>
-                        <span class="text-[11px] font-bold text-amber-400">لأجهزة آبل (iPhone &amp; iPad)</span>
-                        <h3 class="text-lg font-black text-white">طريقة التثبيت عبر سفاري</h3>
-                    </div>
-                </div>
-
-                <div class="space-y-2.5 mb-5 text-xs sm:text-sm">
-                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#182032] border border-white/10">
-                        <span class="w-7 h-7 shrink-0 rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300 font-black flex items-center justify-center">1</span>
-                        <p class="text-slate-200 leading-snug">
-                            اضغط على زر <strong class="text-white">المشاركة</strong> في شريط متصفح Safari
-                            <span class="inline-flex items-center justify-center align-middle mx-1 w-6 h-6 rounded-md bg-white/10 text-amber-300">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
-                                </svg>
-                            </span>
-                        </p>
-                    </div>
-
-                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#182032] border border-white/10">
-                        <span class="w-7 h-7 shrink-0 rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300 font-black flex items-center justify-center">2</span>
-                        <p class="text-slate-200 leading-snug">
-                            اختر <strong class="text-amber-300">إضافة إلى الصفحة الرئيسية</strong> (Add to Home Screen).
-                        </p>
-                    </div>
-
-                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#182032] border border-white/10">
-                        <span class="w-7 h-7 shrink-0 rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300 font-black flex items-center justify-center">3</span>
-                        <p class="text-slate-200 leading-snug">
-                            اضغط على <strong class="text-white">إضافة (Add)</strong> بالأعلى، وستظهر اللعبة كتطبيق على جهازك.
-                        </p>
-                    </div>
-                </div>
-
-                <p class="text-[11px] text-amber-300/80 mb-4 text-center">
-                    ملاحظة: تأكد من فتح الرابط عبر متصفح <strong>Safari</strong> ليظهر خيار الإضافة للشاشة الرئيسية.
-                </p>
-
-                <div class="flex gap-2">
-                    <button id="backToPromoBtn"
-                        class="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs sm:text-sm border border-white/10 transition-all active:scale-95">
-                        رجوع
-                    </button>
-                    <button id="doneInstallBtn"
-                        class="flex-1 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm transition-all active:scale-95">
-                        فهمت، ابدأ اللعب
-                    </button>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- 2. الشاشة الرئيسية المنظمة والحصرية (تملأ الصفحة بتناسق كامل) -->
-    <!-- ========================================================= -->
-    <main id="homeScreen" class="relative z-10 h-[100dvh] w-full max-w-5xl mx-auto px-4 sm:px-6 pt-3 pb-11 sm:pb-12 flex flex-col justify-between overflow-hidden"
-        style="padding-top: max(0.85rem, env(safe-area-inset-top));">
-
-        <!-- الشريط العلوي -->
-        <header class="shrink-0 flex items-center justify-between gap-2 pb-2.5 border-b border-white/8">
-            <button id="headerInstallBtn" onclick="openInstallModal(false)"
-                class="px-3.5 py-2 rounded-xl bg-[#161e2e] hover:bg-[#1e293b] border border-amber-400/35 text-amber-300 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all active:scale-95">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-                </svg>
-                <span>تثبيت التطبيق</span>
-            </button>
-
-            <div class="flex items-center gap-2">
-                <span class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl bg-white/5 border border-white/8 text-xs font-semibold text-slate-300">
-                    20 جولة • 10 ثوانٍ لكل جولة
-                </span>
-                <button id="soundToggleBtn" onclick="toggleSound()" aria-label="الصوت"
-                    class="w-9 h-9 rounded-xl bg-[#161e2e] hover:bg-[#1e293b] border border-white/10 flex items-center justify-center text-base transition-all active:scale-95">
+            <div class="header-actions">
+                <button id="openInstallBtn" class="icon-btn gold-btn" type="button" title="تثبيت التطبيق">
+                    <span>تثبيت</span>
+                </button>
+                <button id="soundToggleBtn" class="icon-btn square" type="button" title="الصوت" aria-label="تبديل الصوت">
                     🔊
                 </button>
             </div>
         </header>
 
-        <!-- ترويسة اللعبة -->
-        <section class="shrink-0 text-center my-1.5 sm:my-2.5">
-            <p class="text-[11px] sm:text-xs font-bold tracking-wide text-amber-400 mb-0.5">
-                تحدي ثنائي مباشر • الأسرع يحصد النقطة
-            </p>
-            <h1 class="font-black text-white tracking-tight" style="font-size: clamp(1.25rem, 3.2vh, 2rem);">
-                لعبة التحدي للرياضيات
-            </h1>
+        <section class="modes-list" aria-label="أوضاع اللعب">
+            <button class="mode-card" type="button" onclick="startGame('mul')">
+                <div class="mode-right">
+                    <div class="mode-symbol">×</div>
+                    <div class="mode-info">
+                        <div class="mode-title">تحدي جدول الضرب</div>
+                        <div class="mode-desc">عشوائي من 1 إلى 12 • 20 جولة</div>
+                    </div>
+                </div>
+                <div class="mode-left">
+                    <span class="mode-num">01</span>
+                    <span class="mode-arrow">❮</span>
+                </div>
+            </button>
+
+            <button class="mode-card" type="button" onclick="startGame('add')">
+                <div class="mode-right">
+                    <div class="mode-symbol">+</div>
+                    <div class="mode-info">
+                        <div class="mode-title">تحدي الجمع</div>
+                        <div class="mode-desc">عمليات جمع عشوائية سريعة • 20 جولة</div>
+                    </div>
+                </div>
+                <div class="mode-left">
+                    <span class="mode-num">02</span>
+                    <span class="mode-arrow">❮</span>
+                </div>
+            </button>
+
+            <button class="mode-card" type="button" onclick="startGame('sub')">
+                <div class="mode-right">
+                    <div class="mode-symbol">−</div>
+                    <div class="mode-info">
+                        <div class="mode-title">تحدي الطرح</div>
+                        <div class="mode-desc">عمليات طرح عشوائية دقيقة • 20 جولة</div>
+                    </div>
+                </div>
+                <div class="mode-left">
+                    <span class="mode-num">03</span>
+                    <span class="mode-arrow">❮</span>
+                </div>
+            </button>
+
+            <button class="mode-card" type="button" onclick="startGame('div')">
+                <div class="mode-right">
+                    <div class="mode-symbol">÷</div>
+                    <div class="mode-info">
+                        <div class="mode-title">تحدي القسمة</div>
+                        <div class="mode-desc">قسمة بأرقام صحيحة بدون باقٍ • 20 جولة</div>
+                    </div>
+                </div>
+                <div class="mode-left">
+                    <span class="mode-num">04</span>
+                    <span class="mode-arrow">❮</span>
+                </div>
+            </button>
+
+            <button class="mode-card featured" type="button" onclick="startGame('mix')">
+                <div class="mode-right">
+                    <div class="mode-symbol">×+−÷</div>
+                    <div class="mode-info">
+                        <div class="mode-title">التحدي الشامل العشوائي</div>
+                        <div class="mode-desc">مزيج الضرب والجمع والطرح والقسمة • 20 جولة</div>
+                    </div>
+                </div>
+                <div class="mode-left">
+                    <span class="mode-num">05</span>
+                    <span class="mode-arrow">❮</span>
+                </div>
+            </button>
         </section>
 
-        <!-- شبكة الخانات الخمس (نفس الشكل والترتيب المستقيم على كل الأجهزة) -->
-        <section class="modes-straight-grid flex-1 min-h-0 py-1">
-
-            <!-- 1. جدول الضرب (1 - 12) -->
-            <button onclick="startGame('mul')" class="mode-card mode-item relative rounded-2xl">
-                <div class="mode-item-main">
-                    <div class="mode-icon-box rounded-2xl bg-amber-400/12 border border-amber-400/30 flex items-center justify-center font-black text-amber-300">
-                        ×
-                    </div>
-                    <div class="min-w-0">
-                        <h2 class="mode-title font-extrabold text-white truncate">جدول الضرب</h2>
-                        <p class="mode-desc text-slate-400 mt-0.5 truncate">عشوائي من 1 إلى 12</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <span class="text-[11px] sm:text-xs font-bold text-slate-500">01</span>
-                    <span class="text-amber-400/75 text-base sm:text-lg font-bold">←</span>
-                </div>
-            </button>
-
-            <!-- 2. تحدي الجمع -->
-            <button onclick="startGame('add')" class="mode-card mode-item relative rounded-2xl">
-                <div class="mode-item-main">
-                    <div class="mode-icon-box rounded-2xl bg-amber-400/12 border border-amber-400/30 flex items-center justify-center font-black text-amber-300">
-                        +
-                    </div>
-                    <div class="min-w-0">
-                        <h2 class="mode-title font-extrabold text-white truncate">تحدي الجمع</h2>
-                        <p class="mode-desc text-slate-400 mt-0.5 truncate">مسائل جمع سريعة</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <span class="text-[11px] sm:text-xs font-bold text-slate-500">02</span>
-                    <span class="text-amber-400/75 text-base sm:text-lg font-bold">←</span>
-                </div>
-            </button>
-
-            <!-- 3. تحدي الطرح -->
-            <button onclick="startGame('sub')" class="mode-card mode-item relative rounded-2xl">
-                <div class="mode-item-main">
-                    <div class="mode-icon-box rounded-2xl bg-amber-400/12 border border-amber-400/30 flex items-center justify-center font-black text-amber-300">
-                        −
-                    </div>
-                    <div class="min-w-0">
-                        <h2 class="mode-title font-extrabold text-white truncate">تحدي الطرح</h2>
-                        <p class="mode-desc text-slate-400 mt-0.5 truncate">دقة وسرعة بديهة</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <span class="text-[11px] sm:text-xs font-bold text-slate-500">03</span>
-                    <span class="text-amber-400/75 text-base sm:text-lg font-bold">←</span>
-                </div>
-            </button>
-
-            <!-- 4. تحدي القسمة -->
-            <button onclick="startGame('div')" class="mode-card mode-item relative rounded-2xl">
-                <div class="mode-item-main">
-                    <div class="mode-icon-box rounded-2xl bg-amber-400/12 border border-amber-400/30 flex items-center justify-center font-black text-amber-300">
-                        ÷
-                    </div>
-                    <div class="min-w-0">
-                        <h2 class="mode-title font-extrabold text-white truncate">تحدي القسمة</h2>
-                        <p class="mode-desc text-slate-400 mt-0.5 truncate">أرقام صحيحة (1 - 12)</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <span class="text-[11px] sm:text-xs font-bold text-slate-500">04</span>
-                    <span class="text-amber-400/75 text-base sm:text-lg font-bold">←</span>
-                </div>
-            </button>
-
-            <!-- 5. الخانة الخامسة: التحدي الشامل العشوائي -->
-            <button onclick="startGame('mix')" class="mode-card-exclusive mode-item relative rounded-2xl">
-                <div class="mode-item-main">
-                    <div class="mode-icon-box rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shadow-md">
-                        ★
-                    </div>
-                    <div class="min-w-0">
-                        <h2 class="mode-title font-black text-white truncate">التحدي الشامل</h2>
-                        <p class="mode-desc text-slate-300 mt-0.5 truncate">ضرب وجمع وطرح وقسمة</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <span class="text-[11px] sm:text-xs font-bold text-amber-400/80">05</span>
-                    <span class="text-amber-300 text-base sm:text-lg font-bold">←</span>
-                </div>
-            </button>
-
-        </section>
+        <footer class="menu-footer">
+            <div class="brand-watermark">Tahadi Store</div>
+            <div class="rules-pill">الأسرع في الإجابة الصحيحة يكسب النقطة</div>
+        </footer>
     </main>
 
-    <!-- ========================================================= -->
-    <!-- 3. شاشة حلبة اللعب (نفس تصميم وألوان الواجهة الرئيسية الموحدة) -->
-    <!-- ========================================================= -->
-    <section id="gameScreen" class="landscape-stage hidden fixed inset-0 z-20 flex flex-col w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-11 sm:pb-12 overflow-hidden"
-        style="padding-top: max(0.85rem, env(safe-area-inset-top));">
-
-        <!-- الشريط العلوي للحلبة -->
-        <div class="game-topbar shrink-0 flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-white/8">
-            <button onclick="exitToMenu()"
-                class="px-3.5 py-2 rounded-xl bg-[#161e2e] hover:bg-[#1e293b] border border-white/10 text-slate-200 font-bold text-xs sm:text-sm transition-all active:scale-95">
-                ✕ خروج
-            </button>
-
-            <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#161e2e] border border-amber-400/25 text-xs sm:text-sm font-bold">
-                <span id="currentModeLabel" class="text-amber-300">الضرب</span>
-                <span class="text-slate-600">|</span>
-                <span class="text-slate-300">الجولة <span id="roundCurrent" class="text-white font-black">1</span> / <span id="roundTotal">20</span></span>
+    <!-- ========================================================
+         2. حلبة اللعب (دائماً بالوضع العرضي: يمين ويسار والسؤال في النص)
+         ======================================================== -->
+    <section id="gameScreen" class="hidden" aria-label="حلبة التحدي">
+        <div class="game-topbar">
+            <div class="topbar-group">
+                <button class="icon-btn" type="button" onclick="exitToMenu()">خروج</button>
+                <span id="currentModeBadge" class="mode-badge">جدول الضرب</span>
             </div>
-
-            <button id="gameSoundBtn" onclick="toggleSound()" aria-label="الصوت"
-                class="w-9 h-9 rounded-xl bg-[#161e2e] hover:bg-[#1e293b] border border-white/10 flex items-center justify-center text-base transition-all active:scale-95">
-                🔊
-            </button>
+            <div class="topbar-group">
+                <span id="roundCounterBadge" class="round-badge">الجولة 1 / 20</span>
+                <button id="gameSoundBtn" class="icon-btn square" type="button" aria-label="تبديل الصوت">🔊</button>
+            </div>
         </div>
 
-        <!-- شبكة الحلبة: اللاعب 1 يمين — السؤال والعداد في المنتصف — اللاعب 2 يسار -->
-        <div class="arena-grid flex-1">
-
-            <!-- اللاعب 1 (يمين) -->
-            <div class="area-p1 player-card mode-card flex flex-col rounded-2xl sm:rounded-3xl p-3 sm:p-5">
-                <div class="player-header flex items-center justify-between gap-2 mb-2.5 pb-2.5 border-b border-white/8">
-                    <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-amber-400/15 border border-amber-400/35 text-amber-300 font-black text-xs flex items-center justify-center">1</span>
-                        <span class="font-extrabold text-sm sm:text-base text-white">اللاعب 1</span>
-                    </div>
-                    <div class="px-3 py-0.5 rounded-lg bg-amber-400/12 border border-amber-400/30 text-amber-300 font-black text-base sm:text-xl" id="p1Score">0</div>
+        <div class="arena-grid">
+            <!-- اللاعب 1 (على اليمين) -->
+            <div class="player-panel" id="p1Panel">
+                <div class="player-header">
+                    <span class="player-name">اللاعب 1</span>
+                    <span id="p1ScoreEl" class="player-score">0</span>
                 </div>
-
-                <div class="status-slot h-7 flex items-center justify-center mb-2">
-                    <span id="p1StatusBadge" class="hidden"></span>
-                </div>
-
-                <div id="p1Answers" class="flex-1 grid grid-cols-2 gap-2 sm:gap-3 content-center"></div>
+                <div id="p1Options" class="options-grid"></div>
             </div>
 
-            <!-- المنتصف: السؤال + العداد الدائري -->
-            <div class="area-center center-card mode-card-exclusive flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl p-3 sm:p-5 text-center">
-                <!-- العداد الدائري -->
-                <div id="timerRingWrap" class="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mb-2 sm:mb-4">
-                    <svg class="w-full h-full -rotate-90" viewBox="0 0 48 48">
-                        <circle cx="24" cy="24" r="20" stroke="rgba(255,255,255,0.08)" stroke-width="4" fill="none" />
-                        <circle id="timerRingCircle" cx="24" cy="24" r="20" stroke="#fbbf24" stroke-width="4" fill="none"
-                            stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="0"
-                            style="transition: stroke-dashoffset 0.05s linear, stroke 0.2s ease;" />
+            <!-- المنتصف (العداد + السؤال) -->
+            <div class="center-stage">
+                <div class="timer-wrap">
+                    <svg class="timer-svg" viewBox="0 0 80 80">
+                        <circle class="timer-track" cx="40" cy="40" r="36"></circle>
+                        <circle id="timerProgress" class="timer-progress" cx="40" cy="40" r="36"></circle>
                     </svg>
-                    <span id="timerNumber" class="absolute font-black text-lg sm:text-xl text-white">10</span>
+                    <div id="timerText" class="timer-text">10</div>
                 </div>
 
-                <span class="text-[11px] sm:text-xs font-bold text-amber-300/80 mb-1.5">المسألة الحالية</span>
-
-                <!-- نص السؤال -->
-                <div id="centerQuestion" dir="ltr"
-                    class="font-black text-white tracking-wider py-2.5 px-4 rounded-2xl bg-[#0b0f19] border border-white/10 w-full"
-                    style="font-size: clamp(1.35rem, 3.6vw, 2.4rem);">
-                    6 × 7 = ?
+                <div class="question-box">
+                    <div class="question-label">أجب بأسرع وقت</div>
+                    <div id="questionText" class="question-text">7 × 8</div>
                 </div>
+
+                <div id="roundStatusText" class="round-status"></div>
+                <div class="game-brand">Tahadi Store</div>
             </div>
 
-            <!-- اللاعب 2 (يسار) -->
-            <div class="area-p2 player-card mode-card flex flex-col rounded-2xl sm:rounded-3xl p-3 sm:p-5">
-                <div class="player-header flex items-center justify-between gap-2 mb-2.5 pb-2.5 border-b border-white/8">
-                    <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-amber-400/15 border border-amber-400/35 text-amber-300 font-black text-xs flex items-center justify-center">2</span>
-                        <span class="font-extrabold text-sm sm:text-base text-white">اللاعب 2</span>
+            <!-- اللاعب 2 (على اليسار) -->
+            <div class="player-panel" id="p2Panel">
+                <div class="player-header">
+                    <span class="player-name">اللاعب 2</span>
+                    <span id="p2ScoreEl" class="player-score">0</span>
+                </div>
+                <div id="p2Options" class="options-grid"></div>
+            </div>
+        </div>
+
+        <!-- العد التنازلي قبل بداية الجولة الأولى -->
+        <div id="countdownOverlay" class="hidden">
+            <div id="countdownNum" class="countdown-number">3</div>
+            <div id="countdownSub" class="countdown-sub">استعدّوا للتحدي!</div>
+        </div>
+
+        <!-- نافذة النتائج النهائية -->
+        <div id="resultModal" class="hidden">
+            <div class="result-card">
+                <div class="result-header">
+                    <div id="winnerEmoji" class="winner-emoji">🏆</div>
+                    <div>
+                        <h2 id="winnerTitle" class="winner-title">فاز اللاعب 1!</h2>
+                        <p id="winnerSubtitle" class="winner-subtitle">أداء رائع في 20 جولة</p>
                     </div>
-                    <div class="px-3 py-0.5 rounded-lg bg-amber-400/12 border border-amber-400/30 text-amber-300 font-black text-base sm:text-xl" id="p2Score">0</div>
                 </div>
 
-                <div class="status-slot h-7 flex items-center justify-center mb-2">
-                    <span id="p2StatusBadge" class="hidden"></span>
+                <div class="result-scores">
+                    <div id="p1FinalBox" class="score-box">
+                        <div class="score-box-label">اللاعب 1</div>
+                        <div id="finalP1Score" class="score-box-val">0</div>
+                    </div>
+                    <div id="p2FinalBox" class="score-box">
+                        <div class="score-box-label">اللاعب 2</div>
+                        <div id="finalP2Score" class="score-box-val">0</div>
+                    </div>
                 </div>
 
-                <div id="p2Answers" class="flex-1 grid grid-cols-2 gap-2 sm:gap-3 content-center"></div>
+                <div class="result-actions">
+                    <button class="btn-primary" type="button" onclick="restartCurrentGame()">إعادة التحدي</button>
+                    <button class="btn-secondary" type="button" onclick="exitToMenu()">القائمة الرئيسية</button>
+                </div>
             </div>
-
         </div>
     </section>
 
-    <!-- شاشة العد التنازلي قبل بدء الجولة الأولى (3.. 2.. 1.. انطلق!) -->
-    <div id="countdownOverlay" class="landscape-stage hidden fixed inset-0 z-40 flex items-center justify-center bg-[#05080f]/85 backdrop-blur-sm">
-        <div id="countdownText" class="text-6xl sm:text-8xl font-black text-amber-400 drop-shadow-[0_10px_30px_rgba(251,191,36,0.35)]">
-            3
+    <!-- ========================================================
+         3. شاشة التثبيت الترحيبية (تظهر عند الفتح من الرابط فقط)
+         ======================================================== -->
+    <div id="installWelcomeModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="installTitleText">
+        <div class="install-card">
+            <button id="closeInstallModalBtn" class="close-x-btn" type="button" aria-label="إغلاق">✕</button>
+
+            <img id="installIconPreview" class="install-icon-preview" alt="Tahadi Math Icon" src="">
+
+            <h2 id="installTitleText" class="install-title">ثبّت لعبة Tahadi Math كتطبيق</h2>
+            <p class="install-desc">العب بملء الشاشة وبسرعة عالية وبدون إنترنت في أي وقت مباشرة من شاشة جهازك الرئيسية.</p>
+
+            <div id="androidReadyBadge" class="install-badge hidden">✓ التثبيت التلقائي جاهز على جهازك</div>
+
+            <!-- الخطوات المخصصة لأجهزة آبل (آيفون وآيباد) -->
+            <div id="iosInstructionsBox" class="ios-steps-box hidden">
+                <div class="ios-step">
+                    <span class="step-num">1</span>
+                    <span>اضغط على زر <strong>المشاركة</strong> (المربع الذي يخرج منه سهم للأعلى ⬆️) في متصفح Safari.</span>
+                </div>
+                <div class="ios-step">
+                    <span class="step-num">2</span>
+                    <span>اختر <strong>إضافة إلى الصفحة الرئيسية</strong> (Add to Home Screen).</span>
+                </div>
+                <div class="ios-step">
+                    <span class="step-num">3</span>
+                    <span>اضغط على <strong>إضافة</strong> (Add) أعلى الشاشة وسيظهر التطبيق فوراً.</span>
+                </div>
+                <div class="ios-note">ملاحظة: تأكد من فتح الرابط في متصفح Safari على الآيفون أو الآيباد.</div>
+            </div>
+
+            <div id="installStatusMsg" class="status-toast"></div>
+
+            <button id="triggerInstallBtn" class="install-main-btn" type="button">تثبيت التطبيق الآن</button>
+            <button id="skipInstallBtn" class="install-skip-btn" type="button">متابعة اللعب من المتصفح</button>
         </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- 4. نافذة النتائج النهائية -->
-    <!-- ========================================================= -->
-    <div id="resultModal" class="landscape-stage hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05080f]/90 backdrop-blur-md">
-        <div class="w-full max-w-md rounded-3xl p-6 bg-[#111827] border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.8)] text-center animate-pop">
-            <div id="winnerEmoji" class="text-5xl mb-2">🏆</div>
-            <h2 id="winnerTitle" class="text-2xl sm:text-3xl font-black text-white mb-1">فاز اللاعب 1!</h2>
-            <p id="winnerSubtitle" class="text-xs sm:text-sm text-slate-400 mb-5">أداء رائع في التحدي!</p>
+    <canvas id="confettiCanvas"></canvas>
 
-            <div class="grid grid-cols-2 gap-3 mb-6">
-                <div class="p-3.5 rounded-2xl bg-[#182032] border border-white/10">
-                    <div class="text-xs font-bold text-amber-300 mb-1">اللاعب 1</div>
-                    <div id="finalP1Score" class="text-3xl font-black text-white">0</div>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-[#182032] border border-white/10">
-                    <div class="text-xs font-bold text-amber-300 mb-1">اللاعب 2</div>
-                    <div id="finalP2Score" class="text-3xl font-black text-white">0</div>
-                </div>
-            </div>
-
-            <div class="flex flex-col gap-2.5">
-                <button onclick="restartCurrentGame()"
-                    class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base transition-all active:scale-95">
-                    إعادة التحدي
-                </button>
-                <button onclick="exitToMenu()"
-                    class="w-full py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-200 font-bold text-sm border border-white/10 transition-all active:scale-95">
-                    العودة للقائمة الرئيسية
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- 5. اسم العلامة التجارية (Tahadi Store) نص صافي بدون أي خلفية -->
-    <!-- ========================================================= -->
-    <div id="brandSignature" class="fixed bottom-2.5 right-4 z-40 pointer-events-none select-none">
-        <span class="brand-text text-white/90 font-extrabold text-xs sm:text-sm tracking-wide">
-            Tahadi Store
-        </span>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- السكربت الكامل لمنطق اللعبة، الصوتيات، ونظام التثبيت الذكي -->
-    <!-- ========================================================= -->
     <script>
         /* ========================================================
-           0. تفعيل دعم العمل بدون إنترنت (Offline Fallback + Cache + Service Worker)
-           ======================================================== */
-        function ensureOfflineStylesIfNeeded() {
-            if (typeof window.tailwind === "undefined") {
-                document.documentElement.classList.add("offline-styles");
-            }
-        }
-        window.addEventListener("DOMContentLoaded", ensureOfflineStylesIfNeeded);
-        window.addEventListener("offline", ensureOfflineStylesIfNeeded);
-
-        async function setupOfflineSupport() {
-            const isWebOrigin = window.location.protocol === "https:" || window.location.hostname === "localhost";
-            if (!isWebOrigin) return;
-
-            try {
-                if ("caches" in window) {
-                    const cache = await caches.open("tahadi-math-offline-v1");
-                    const urlsToCache = [window.location.href, "./", "./app-icon.png"];
-                    for (const url of urlsToCache) {
-                        try {
-                            const res = await fetch(url, { cache: "no-cache" });
-                            if (res && res.ok) await cache.put(url, res);
-                        } catch (e) {}
-                    }
-                }
-            } catch (e) {}
-
-            try {
-                if ("serviceWorker" in navigator) {
-                    const swCheck = await fetch("./sw.js", { method: "HEAD" });
-                    if (swCheck && swCheck.ok) {
-                        await navigator.serviceWorker.register("./sw.js", { scope: "./" });
-                    }
-                }
-            } catch (e) {}
-        }
-        setupOfflineSupport();
-
-        /* ========================================================
-           1. إنشاء أيقونة التطبيق بأبعاد متوازنة داخل المنطقة الآمنة (Safe Zone)
-              باسم التطبيق بالإنجليزية (Tahadi Math) عند التثبيت
+           1. أيقونة التطبيق البارزة والمتوازنة + ملف التثبيت (PWA)
            ======================================================== */
         function drawFallbackAppIcon(size, safeScale) {
             const canvas = document.createElement("canvas");
@@ -848,69 +1182,202 @@
             canvas.height = size;
             const ctx = canvas.getContext("2d");
 
-            // خلفية بنفسجية داكنة تملأ المربع بالكامل بدون أي إطار أسود
-            const bgGrad = ctx.createRadialGradient(size * 0.5, size * 0.35, size * 0.08, size * 0.5, size * 0.5, size * 0.78);
-            bgGrad.addColorStop(0, "#3b137a");
-            bgGrad.addColorStop(0.55, "#220a4a");
-            bgGrad.addColorStop(1, "#12052b");
+            function roundRectPath(x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+
+            // خلفية بنفسجية ملكية تملأ المربع بالكامل بدون إطار أسود
+            const bgGrad = ctx.createRadialGradient(size * 0.5, size * 0.4, size * 0.05, size * 0.5, size * 0.5, size * 0.78);
+            bgGrad.addColorStop(0, "#5b21b6");
+            bgGrad.addColorStop(0.45, "#2e1065");
+            bgGrad.addColorStop(0.85, "#19073a");
+            bgGrad.addColorStop(1, "#0f0424");
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, size, size);
 
-            // تطبيق مقياس المنطقة الآمنة (Safe Zone) لتوسيط وتساوي الأيقونة
+            // وهج ناري يسار ووهج جليدي يمين
+            const fireGlow = ctx.createRadialGradient(size * 0.26, size * 0.44, 0, size * 0.26, size * 0.44, size * 0.36);
+            fireGlow.addColorStop(0, "rgba(249, 115, 22, 0.42)");
+            fireGlow.addColorStop(1, "rgba(249, 115, 22, 0)");
+            ctx.fillStyle = fireGlow;
+            ctx.fillRect(0, 0, size, size);
+
+            const iceGlow = ctx.createRadialGradient(size * 0.74, size * 0.44, 0, size * 0.74, size * 0.44, size * 0.36);
+            iceGlow.addColorStop(0, "rgba(56, 189, 248, 0.42)");
+            iceGlow.addColorStop(1, "rgba(56, 189, 248, 0)");
+            ctx.fillStyle = iceGlow;
+            ctx.fillRect(0, 0, size, size);
+
+            // توسيط داخل المنطقة الآمنة
             ctx.save();
             ctx.translate(size / 2, size / 2);
             ctx.scale(safeScale, safeScale);
             ctx.translate(-size / 2, -size / 2);
 
-            // رسم الدرع المركزي
+            // نجوم خفيفة حول الدرع
+            [
+                { x: 0.17, y: 0.34, r: 0.022, c: "#fde047" },
+                { x: 0.83, y: 0.34, r: 0.022, c: "#38bdf8" },
+                { x: 0.20, y: 0.22, r: 0.015, c: "#fb923c" },
+                { x: 0.80, y: 0.22, r: 0.015, c: "#f472b6" }
+            ].forEach((st) => {
+                ctx.fillStyle = st.c;
+                ctx.beginPath();
+                ctx.arc(size * st.x, size * st.y, size * st.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // الدرع ثلاثي الأبعاد بإطار ذهبي
             ctx.save();
+            ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+            ctx.shadowBlur = size * 0.04;
+            ctx.shadowOffsetY = size * 0.02;
+
             ctx.beginPath();
             ctx.moveTo(size * 0.5, size * 0.14);
-            ctx.lineTo(size * 0.78, size * 0.24);
-            ctx.lineTo(size * 0.74, size * 0.54);
-            ctx.quadraticCurveTo(size * 0.7, size * 0.68, size * 0.5, size * 0.74);
-            ctx.quadraticCurveTo(size * 0.3, size * 0.68, size * 0.26, size * 0.54);
-            ctx.lineTo(size * 0.22, size * 0.24);
+            ctx.lineTo(size * 0.80, size * 0.23);
+            ctx.lineTo(size * 0.76, size * 0.54);
+            ctx.quadraticCurveTo(size * 0.72, size * 0.68, size * 0.5, size * 0.75);
+            ctx.quadraticCurveTo(size * 0.28, size * 0.68, size * 0.24, size * 0.54);
+            ctx.lineTo(size * 0.20, size * 0.23);
             ctx.closePath();
 
-            const shieldGrad = ctx.createLinearGradient(0, size * 0.14, 0, size * 0.74);
+            const shieldGrad = ctx.createLinearGradient(size * 0.2, size * 0.14, size * 0.8, size * 0.75);
             shieldGrad.addColorStop(0, "#1e293b");
-            shieldGrad.addColorStop(1, "#0b0f19");
+            shieldGrad.addColorStop(0.5, "#0f172a");
+            shieldGrad.addColorStop(1, "#020617");
             ctx.fillStyle = shieldGrad;
             ctx.fill();
-            ctx.lineWidth = size * 0.02;
-            ctx.strokeStyle = "#fbbf24";
+
+            const borderGrad = ctx.createLinearGradient(0, size * 0.14, 0, size * 0.75);
+            borderGrad.addColorStop(0, "#fde68a");
+            borderGrad.addColorStop(0.5, "#f59e0b");
+            borderGrad.addColorStop(1, "#b45309");
+            ctx.lineWidth = size * 0.026;
+            ctx.strokeStyle = borderGrad;
             ctx.stroke();
             ctx.restore();
 
-            // حروف VS بلون ناري وجليدي متباين
+            // يد التحكم والأجنحة أعلى الدرع
+            ctx.save();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.moveTo(size * 0.40, size * 0.17);
+            ctx.quadraticCurveTo(size * 0.31, size * 0.13, size * 0.34, size * 0.08);
+            ctx.quadraticCurveTo(size * 0.39, size * 0.12, size * 0.43, size * 0.14);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(size * 0.60, size * 0.17);
+            ctx.quadraticCurveTo(size * 0.69, size * 0.13, size * 0.66, size * 0.08);
+            ctx.quadraticCurveTo(size * 0.61, size * 0.12, size * 0.57, size * 0.14);
+            ctx.closePath();
+            ctx.fill();
+
+            roundRectPath(size * 0.40, size * 0.105, size * 0.20, size * 0.10, size * 0.045);
+            ctx.fillStyle = "#f8fafc";
+            ctx.fill();
+            ctx.lineWidth = size * 0.01;
+            ctx.strokeStyle = "#312e81";
+            ctx.stroke();
+
+            ctx.fillStyle = "#312e81";
+            ctx.fillRect(size * 0.435, size * 0.148, size * 0.036, size * 0.012);
+            ctx.fillRect(size * 0.447, size * 0.136, size * 0.012, size * 0.036);
+            ctx.beginPath();
+            ctx.arc(size * 0.545, size * 0.144, size * 0.011, 0, Math.PI * 2);
+            ctx.arc(size * 0.568, size * 0.160, size * 0.011, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // حروف VS النارية والجليدية
+            ctx.save();
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.font = `900 ${Math.round(size * 0.22)}px Montserrat, sans-serif`;
+            ctx.font = `900 ${Math.round(size * 0.26)}px Montserrat, sans-serif`;
 
-            ctx.fillStyle = "#f97316";
-            ctx.fillText("V", size * 0.42, size * 0.41);
+            const vGrad = ctx.createLinearGradient(0, size * 0.28, 0, size * 0.54);
+            vGrad.addColorStop(0, "#fef08a");
+            vGrad.addColorStop(0.5, "#f97316");
+            vGrad.addColorStop(1, "#dc2626");
+            ctx.shadowColor = "rgba(249, 115, 22, 0.85)";
+            ctx.shadowBlur = size * 0.04;
+            ctx.lineWidth = size * 0.018;
+            ctx.strokeStyle = "#431407";
+            ctx.strokeText("V", size * 0.405, size * 0.415);
+            ctx.fillStyle = vGrad;
+            ctx.fillText("V", size * 0.405, size * 0.415);
 
-            ctx.fillStyle = "#38bdf8";
-            ctx.fillText("S", size * 0.58, size * 0.41);
+            const sGrad = ctx.createLinearGradient(0, size * 0.28, 0, size * 0.54);
+            sGrad.addColorStop(0, "#e0f2fe");
+            sGrad.addColorStop(0.5, "#38bdf8");
+            sGrad.addColorStop(1, "#2563eb");
+            ctx.shadowColor = "rgba(56, 189, 248, 0.85)";
+            ctx.shadowBlur = size * 0.04;
+            ctx.strokeStyle = "#082f49";
+            ctx.strokeText("S", size * 0.595, size * 0.415);
+            ctx.fillStyle = sGrad;
+            ctx.fillText("S", size * 0.595, size * 0.415);
+            ctx.restore();
 
-            // رموز العمليات الأربع (× + − ÷)
-            const symbols = [
-                { ch: "×", x: 0.29, color: "#fb7185" },
-                { ch: "+", x: 0.43, color: "#38bdf8" },
-                { ch: "−", x: 0.57, color: "#fbbf24" },
-                { ch: "÷", x: 0.71, color: "#c084fc" }
+            // شارات العمليات الأربع (× + − ÷)
+            const ops = [
+                { ch: "×", x: 0.26, bg: "#e11d48", border: "#fda4af" },
+                { ch: "+", x: 0.42, bg: "#0284c7", border: "#7dd3fc" },
+                { ch: "−", x: 0.58, bg: "#d97706", border: "#fde68a" },
+                { ch: "÷", x: 0.74, bg: "#9333ea", border: "#d8b4fe" }
             ];
-            ctx.font = `900 ${Math.round(size * 0.11)}px Cairo, sans-serif`;
-            symbols.forEach((item) => {
-                ctx.fillStyle = item.color;
-                ctx.fillText(item.ch, size * item.x, size * 0.62);
+            const boxSize = size * 0.135;
+            ops.forEach((op) => {
+                ctx.save();
+                ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+                ctx.shadowBlur = size * 0.025;
+                ctx.shadowOffsetY = size * 0.01;
+                roundRectPath(size * op.x - boxSize / 2, size * 0.62 - boxSize / 2, boxSize, boxSize, size * 0.032);
+                ctx.fillStyle = op.bg;
+                ctx.fill();
+                ctx.lineWidth = size * 0.012;
+                ctx.strokeStyle = op.border;
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = "#ffffff";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.font = `900 ${Math.round(size * 0.105)}px Cairo, sans-serif`;
+                ctx.fillText(op.ch, size * op.x, size * 0.625);
+                ctx.restore();
             });
 
-            // اسم التطبيق بالأسفل داخل المنطقة الآمنة
-            ctx.font = `900 ${Math.round(size * 0.115)}px Montserrat, sans-serif`;
-            ctx.fillStyle = "#ffffff";
-            ctx.fillText("TAHADI", size * 0.5, size * 0.84);
+            // اسم التطبيق TAHADI
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = `900 ${Math.round(size * 0.145)}px Montserrat, sans-serif`;
+            ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+            ctx.shadowBlur = size * 0.03;
+            ctx.shadowOffsetY = size * 0.012;
+            ctx.lineWidth = size * 0.016;
+            ctx.strokeStyle = "#1e1b4b";
+            ctx.strokeText("TAHADI", size * 0.5, size * 0.845);
+
+            const titleGrad = ctx.createLinearGradient(0, size * 0.77, 0, size * 0.91);
+            titleGrad.addColorStop(0, "#ffffff");
+            titleGrad.addColorStop(1, "#cbd5e1");
+            ctx.fillStyle = titleGrad;
+            ctx.fillText("TAHADI", size * 0.5, size * 0.845);
+            ctx.restore();
 
             ctx.restore();
             return canvas.toDataURL("image/png");
@@ -922,314 +1389,206 @@
             canvas.height = size;
             const ctx = canvas.getContext("2d");
 
-            // خلفية بنفسجية مطابقة لحواف الشعار
-            ctx.fillStyle = "#210a47";
+            ctx.fillStyle = "#19073a";
             ctx.fillRect(0, 0, size, size);
 
-            // قص الإطار الأسود الخارجي من الصورة الأصلية (12% من كل جهة)
-            const cropMargin = 0.125;
-            const sx = img.width * cropMargin;
-            const sy = img.height * cropMargin;
-            const sw = img.width * (1 - cropMargin * 2);
-            const sh = img.height * (1 - cropMargin * 2);
-
+            const cropMargin = Math.min(img.width, img.height) * 0.14;
+            const sw = img.width - cropMargin * 2;
+            const sh = img.height - cropMargin * 2;
             const drawSize = size * safeScale;
             const offset = (size - drawSize) / 2;
-            ctx.drawImage(img, sx, sy, sw, sh, offset, offset, drawSize, drawSize);
+
+            ctx.drawImage(img, cropMargin, cropMargin, sw, sh, offset, offset, drawSize, drawSize);
             return canvas.toDataURL("image/png");
         }
 
-        function applyAppIconAndManifest(stdIcon512, maskableIcon512, stdIcon192, maskableIcon192) {
-            const favicon = document.getElementById("appFavicon");
-            const appleIcon = document.getElementById("appleTouchIcon");
-            const previewImg = document.getElementById("installModalIconPreview");
-
-            if (favicon) favicon.href = stdIcon192;
-            if (appleIcon) appleIcon.href = stdIcon512;
-            if (previewImg) previewImg.src = stdIcon512;
+        function applyAppIconAndManifest(std512, mask512, std192, mask192) {
+            const fav = document.getElementById("dynamicFavicon");
+            const apple = document.getElementById("dynamicAppleIcon");
+            const preview = document.getElementById("installIconPreview");
+            if (fav) fav.href = std192;
+            if (apple) apple.href = std512;
+            if (preview) preview.src = std512;
 
             try {
-                const startUrlObj = new URL(window.location.href);
-                startUrlObj.searchParams.set("app", "1");
-                const scopeUrl = new URL("./", window.location.href).href;
-
-                const manifestData = {
-                    name: "Tahadi Math",
+                const basePath = window.location.pathname || "/";
+                const scopePath = basePath.substring(0, basePath.lastIndexOf("/") + 1) || "/";
+                const manifest = {
+                    name: "Tahadi Math Challenge",
                     short_name: "Tahadi Math",
-                    description: "Two-Player Math Challenge - Tahadi Store",
-                    start_url: startUrlObj.href,
-                    scope: scopeUrl,
+                    description: "Two-player math challenge game by Tahadi Store",
+                    start_url: basePath + "?app=1",
+                    scope: scopePath,
                     display: "fullscreen",
-                    display_override: ["fullscreen", "standalone"],
                     orientation: "portrait",
-                    background_color: "#0b0f19",
-                    theme_color: "#0b0f19",
+                    background_color: "#0b1120",
+                    theme_color: "#0b1120",
                     icons: [
-                        { src: stdIcon192, sizes: "192x192", type: "image/png", purpose: "any" },
-                        { src: stdIcon512, sizes: "512x512", type: "image/png", purpose: "any" },
-                        { src: maskableIcon192, sizes: "192x192", type: "image/png", purpose: "maskable" },
-                        { src: maskableIcon512, sizes: "512x512", type: "image/png", purpose: "maskable" }
+                        { src: std192, sizes: "192x192", type: "image/png", purpose: "any" },
+                        { src: mask192, sizes: "192x192", type: "image/png", purpose: "maskable" },
+                        { src: std512, sizes: "512x512", type: "image/png", purpose: "any" },
+                        { src: mask512, sizes: "512x512", type: "image/png", purpose: "maskable" }
                     ]
                 };
 
-                const oldManifest = document.querySelector('link[rel="manifest"]');
-                if (oldManifest) oldManifest.remove();
-
-                const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
-                const manifestLink = document.createElement("link");
-                manifestLink.rel = "manifest";
-                manifestLink.href = URL.createObjectURL(manifestBlob);
-                document.head.appendChild(manifestLink);
-            } catch (err) {}
+                const encoded = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+                const manifestLink = document.getElementById("dynamicManifest");
+                if (manifestLink) manifestLink.setAttribute("href", encoded);
+            } catch (e) {}
         }
 
         function initAppIcon() {
-            // 1) تطبيق الأيقونة البرمجية المتوازنة فوراً
-            const fallbackStd512 = drawFallbackAppIcon(512, 0.86);
-            const fallbackMask512 = drawFallbackAppIcon(512, 0.72);
-            const fallbackStd192 = drawFallbackAppIcon(192, 0.86);
-            const fallbackMask192 = drawFallbackAppIcon(192, 0.72);
-            applyAppIconAndManifest(fallbackStd512, fallbackMask512, fallbackStd192, fallbackMask192);
+            const std512 = drawFallbackAppIcon(512, 0.92);
+            const mask512 = drawFallbackAppIcon(512, 0.78);
+            const std192 = drawFallbackAppIcon(192, 0.92);
+            const mask192 = drawFallbackAppIcon(192, 0.78);
+            applyAppIconAndManifest(std512, mask512, std192, mask192);
 
-            // 2) إذا كانت صورة ./app-icon.png مرفوعة بجانب الملف، يتم قص الإطار الأسود واستخدامها تلقائياً
-            try {
-                if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-                    const customImg = new Image();
-                    customImg.crossOrigin = "anonymous";
-                    customImg.onload = () => {
-                        try {
-                            const s512 = buildCroppedImageIcon(customImg, 512, 0.90);
-                            const m512 = buildCroppedImageIcon(customImg, 512, 0.76);
-                            const s192 = buildCroppedImageIcon(customImg, 192, 0.90);
-                            const m192 = buildCroppedImageIcon(customImg, 192, 0.76);
-                            applyAppIconAndManifest(s512, m512, s192, m192);
-                        } catch (e) {}
-                    };
-                    customImg.src = "./app-icon.png";
-                }
-            } catch (e) {}
+            // إذا وُجد ملف app-icon.png بجانب اللعبة يتم قص إطاره الأسود تلقائياً واستخدامه
+            const customImg = new Image();
+            customImg.crossOrigin = "anonymous";
+            customImg.onload = function () {
+                try {
+                    const cStd512 = buildCroppedImageIcon(customImg, 512, 0.96);
+                    const cMask512 = buildCroppedImageIcon(customImg, 512, 0.80);
+                    const cStd192 = buildCroppedImageIcon(customImg, 192, 0.96);
+                    const cMask192 = buildCroppedImageIcon(customImg, 192, 0.80);
+                    applyAppIconAndManifest(cStd512, cMask512, cStd192, cMask192);
+                } catch (e) {}
+            };
+            customImg.src = "./app-icon.png";
         }
-        initAppIcon();
 
         /* ========================================================
-           2. نظام التثبيت الذكي (تلقائي للأندرويد + تعليمات لآبل + إخفاء عند التثبيت)
+           2. نظام التثبيت الذكي (تلقائي للأندرويد + تعليمات لآبل + إخفاء بالتطبيق)
            ======================================================== */
         let deferredInstallPrompt = null;
 
         function isRunningAsInstalledApp() {
             const urlParams = new URLSearchParams(window.location.search);
-            const hasAppParam = urlParams.get("app") === "1";
-            const isStandaloneMode = window.matchMedia && (
+            return (
                 window.matchMedia("(display-mode: standalone)").matches ||
                 window.matchMedia("(display-mode: fullscreen)").matches ||
                 window.matchMedia("(display-mode: minimal-ui)").matches ||
-                window.matchMedia("(display-mode: window-controls-overlay)").matches
+                window.navigator.standalone === true ||
+                urlParams.get("app") === "1"
             );
-            const isIosStandalone = window.navigator.standalone === true;
-            return hasAppParam || isStandaloneMode || isIosStandalone;
         }
 
-        function isAppleMobileDevice() {
+        function isAppleTouchDevice() {
             const ua = navigator.userAgent || "";
-            const isIOS = /iPhone|iPad|iPod/i.test(ua);
+            const isIOS = /iPad|iPhone|iPod/.test(ua);
             const isIPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
             return isIOS || isIPadOS;
         }
 
-        function hideAllInstallUI() {
-            const modal = document.getElementById("installWelcomeModal");
-            const headerBtn = document.getElementById("headerInstallBtn");
-            if (modal) modal.classList.add("hidden");
-            if (headerBtn) headerBtn.classList.add("hidden");
+        function updateInstallModalUI() {
+            const iosBox = document.getElementById("iosInstructionsBox");
+            const readyBadge = document.getElementById("androidReadyBadge");
+            const mainBtn = document.getElementById("triggerInstallBtn");
+            const statusMsg = document.getElementById("installStatusMsg");
+
+            if (statusMsg) statusMsg.textContent = "";
+
+            if (isAppleTouchDevice()) {
+                iosBox.classList.remove("hidden");
+                readyBadge.classList.add("hidden");
+                mainBtn.textContent = "فهمت طريقة التثبيت";
+            } else {
+                iosBox.classList.add("hidden");
+                if (deferredInstallPrompt) {
+                    readyBadge.classList.remove("hidden");
+                    mainBtn.textContent = "تثبيت التطبيق تلقائياً الآن";
+                } else {
+                    readyBadge.classList.add("hidden");
+                    mainBtn.textContent = "تثبيت التطبيق الآن";
+                }
+            }
         }
 
-        function showInstallNote(message) {
-            const noteEl = document.getElementById("installStatusNote");
-            if (!noteEl) return;
-            noteEl.textContent = message;
-            noteEl.classList.remove("hidden");
-        }
-
-        function openInstallModal(showAppleDirectly) {
-            if (isRunningAsInstalledApp()) {
-                hideAllInstallUI();
-                return;
-            }
-            const modal = document.getElementById("installWelcomeModal");
-            const promoView = document.getElementById("installPromoView");
-            const appleView = document.getElementById("appleInstructionsView");
-            const noteEl = document.getElementById("installStatusNote");
-            const btnText = document.getElementById("smartInstallBtnText");
-            const autoBadge = document.getElementById("androidAutoReadyBadge");
-
-            if (!modal) return;
-            if (noteEl) noteEl.classList.add("hidden");
-
-            if (isAppleMobileDevice()) {
-                if (btnText) btnText.textContent = "عرض خطوات التثبيت (آيفون / آيباد)";
-                if (autoBadge) autoBadge.classList.add("hidden");
-            } else if (deferredInstallPrompt) {
-                if (btnText) btnText.textContent = "تثبيت التطبيق الآن (تلقائي)";
-                if (autoBadge) autoBadge.classList.remove("hidden");
-            } else {
-                if (btnText) btnText.textContent = "تثبيت التطبيق الآن";
-                if (autoBadge) autoBadge.classList.add("hidden");
-            }
-
-            if (showAppleDirectly) {
-                if (promoView) promoView.classList.add("hidden");
-                if (appleView) appleView.classList.remove("hidden");
-            } else {
-                if (appleView) appleView.classList.add("hidden");
-                if (promoView) promoView.classList.remove("hidden");
-            }
-
-            modal.classList.remove("hidden");
+        function openInstallModal() {
+            if (isRunningAsInstalledApp()) return;
+            updateInstallModalUI();
+            document.getElementById("installWelcomeModal").classList.remove("hidden");
         }
 
         function closeInstallModal() {
-            const modal = document.getElementById("installWelcomeModal");
-            if (modal) modal.classList.add("hidden");
+            document.getElementById("installWelcomeModal").classList.add("hidden");
         }
 
-        // التقاط حدث التثبيت التلقائي في الأندرويد ومتصفحات Chromium
-        window.addEventListener("beforeinstallprompt", (e) => {
-            e.preventDefault();
-            deferredInstallPrompt = e;
-            const autoBadge = document.getElementById("androidAutoReadyBadge");
-            const btnText = document.getElementById("smartInstallBtnText");
-            if (autoBadge && !isAppleMobileDevice()) autoBadge.classList.remove("hidden");
-            if (btnText && !isAppleMobileDevice()) btnText.textContent = "تثبيت التطبيق الآن (تلقائي)";
-        });
-
-        window.addEventListener("appinstalled", () => {
-            deferredInstallPrompt = null;
-            hideAllInstallUI();
-        });
-
-        // ربط أزرار نافذة التثبيت
-        document.getElementById("closeInstallModalBtn").addEventListener("click", closeInstallModal);
-        document.getElementById("skipInstallBtn").addEventListener("click", closeInstallModal);
-        document.getElementById("doneInstallBtn").addEventListener("click", closeInstallModal);
-        document.getElementById("backToPromoBtn").addEventListener("click", () => {
-            document.getElementById("appleInstructionsView").classList.add("hidden");
-            document.getElementById("installPromoView").classList.remove("hidden");
-        });
-
-        document.getElementById("smartInstallBtn").addEventListener("click", async () => {
-            if (isAppleMobileDevice()) {
-                document.getElementById("installPromoView").classList.add("hidden");
-                document.getElementById("appleInstructionsView").classList.remove("hidden");
+        function setupInstallSystem() {
+            if (isRunningAsInstalledApp()) {
+                document.body.classList.add("is-installed-app");
                 return;
             }
 
-            if (deferredInstallPrompt) {
-                try {
-                    deferredInstallPrompt.prompt();
-                    const choice = await deferredInstallPrompt.userChoice;
-                    deferredInstallPrompt = null;
-                    if (choice && choice.outcome === "accepted") {
-                        hideAllInstallUI();
-                    }
-                } catch (err) {
-                    showInstallNote("تعذر تشغيل التثبيت التلقائي حالياً. تأكد من فتح الرابط عبر متصفح Chrome.");
-                }
-            } else {
-                showInstallNote("للتثبيت التلقائي على الأندرويد، افتح رابط اللعبة المباشر عبر متصفح Google Chrome واضغط على زر التثبيت.");
-            }
-        });
+            window.addEventListener("beforeinstallprompt", (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                updateInstallModalUI();
+            });
 
-        // إظهار نافذة التثبيت الترحيبية فقط عند الفتح من الرابط (وليس كتطبيق مثبّت)
-        window.addEventListener("DOMContentLoaded", () => {
-            if (isRunningAsInstalledApp()) {
-                hideAllInstallUI();
-            } else {
-                openInstallModal(false);
-            }
-        });
+            window.addEventListener("appinstalled", () => {
+                deferredInstallPrompt = null;
+                document.body.classList.add("is-installed-app");
+                closeInstallModal();
+            });
+
+            document.getElementById("openInstallBtn").addEventListener("click", openInstallModal);
+            document.getElementById("closeInstallModalBtn").addEventListener("click", closeInstallModal);
+            document.getElementById("skipInstallBtn").addEventListener("click", closeInstallModal);
+
+            document.getElementById("triggerInstallBtn").addEventListener("click", async () => {
+                const statusMsg = document.getElementById("installStatusMsg");
+
+                if (isAppleTouchDevice()) {
+                    closeInstallModal();
+                    return;
+                }
+
+                if (deferredInstallPrompt) {
+                    try {
+                        deferredInstallPrompt.prompt();
+                        const choice = await deferredInstallPrompt.userChoice;
+                        if (choice && choice.outcome === "accepted") {
+                            statusMsg.textContent = "جارٍ تثبيت التطبيق على جهازك...";
+                            deferredInstallPrompt = null;
+                        } else {
+                            statusMsg.textContent = "يمكنك تثبيت التطبيق في أي وقت من زر التثبيت بالأعلى.";
+                        }
+                    } catch (err) {
+                        statusMsg.textContent = "افتح الرابط في متصفح Chrome لتفعيل التثبيت التلقائي.";
+                    }
+                } else {
+                    statusMsg.textContent = "التثبيت التلقائي متاح عبر متصفح Chrome على الأندرويد.";
+                }
+            });
+
+            // إظهار شاشة التثبيت الترحيبية عند الفتح من الرابط فقط
+            setTimeout(() => {
+                if (!isRunningAsInstalledApp()) {
+                    openInstallModal();
+                }
+            }, 350);
+        }
 
         /* ========================================================
-           3. محرك الصوتيات (Web Audio API) - يعمل محلياً بدون إنترنت
+           3. محرك الصوتيات المحلي (يعمل بدون إنترنت عبر Web Audio API)
            ======================================================== */
+        let audioCtx = null;
         let soundEnabled = true;
+
         try {
             const savedSound = localStorage.getItem("tahadi_sound_enabled");
             if (savedSound === "false") soundEnabled = false;
         } catch (e) {}
-        let audioCtx = null;
 
-        function syncSoundIcons() {
+        function updateSoundIcons() {
             const icon = soundEnabled ? "🔊" : "🔇";
-            const homeBtn = document.getElementById("soundToggleBtn");
-            const gameBtn = document.getElementById("gameSoundBtn");
-            if (homeBtn) homeBtn.textContent = icon;
-            if (gameBtn) gameBtn.textContent = icon;
-        }
-        syncSoundIcons();
-
-        function ensureAudioCtx() {
-            if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) audioCtx = new AudioContextClass();
-            }
-            if (audioCtx && audioCtx.state === "suspended") {
-                audioCtx.resume().catch(() => {});
-            }
-            return audioCtx;
-        }
-
-        function playTone(freq, duration, type = "sine", volume = 0.14, delay = 0) {
-            if (!soundEnabled) return;
-            const ctx = ensureAudioCtx();
-            if (!ctx) return;
-            try {
-                const now = ctx.currentTime + delay;
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, now);
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(now);
-                osc.stop(now + duration + 0.02);
-            } catch (e) {}
-        }
-
-        function playSound(type) {
-            if (!soundEnabled) return;
-            switch (type) {
-                case "click":
-                    playTone(540, 0.06, "triangle", 0.1);
-                    break;
-                case "tick":
-                    playTone(720, 0.05, "sine", 0.09);
-                    break;
-                case "go":
-                    playTone(880, 0.16, "triangle", 0.16);
-                    playTone(1174, 0.22, "triangle", 0.16, 0.08);
-                    break;
-                case "correct":
-                    playTone(587, 0.1, "triangle", 0.15);
-                    playTone(880, 0.18, "triangle", 0.16, 0.07);
-                    break;
-                case "wrong":
-                    playTone(220, 0.14, "sawtooth", 0.1);
-                    playTone(165, 0.2, "sawtooth", 0.1, 0.09);
-                    break;
-                case "timeout":
-                    playTone(300, 0.15, "square", 0.08);
-                    playTone(230, 0.25, "square", 0.08, 0.12);
-                    break;
-                case "win":
-                    playTone(523, 0.14, "triangle", 0.15, 0);
-                    playTone(659, 0.14, "triangle", 0.15, 0.11);
-                    playTone(784, 0.16, "triangle", 0.16, 0.22);
-                    playTone(1046, 0.34, "triangle", 0.18, 0.34);
-                    break;
-            }
+            const b1 = document.getElementById("soundToggleBtn");
+            const b2 = document.getElementById("gameSoundBtn");
+            if (b1) b1.textContent = icon;
+            if (b2) b2.textContent = icon;
         }
 
         function toggleSound() {
@@ -1237,112 +1596,84 @@
             try {
                 localStorage.setItem("tahadi_sound_enabled", String(soundEnabled));
             } catch (e) {}
-            syncSoundIcons();
-            if (soundEnabled) playSound("click");
+            updateSoundIcons();
+            if (soundEnabled) playTone(660, 0.08, "sine", 0.12);
+        }
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === "suspended") {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function playTone(freq, duration, type = "sine", volume = 0.14) {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playCorrectSound() {
+            playTone(587.33, 0.09, "triangle", 0.16);
+            setTimeout(() => playTone(880, 0.14, "triangle", 0.16), 70);
+        }
+
+        function playWrongSound() {
+            playTone(220, 0.14, "sawtooth", 0.12);
+            setTimeout(() => playTone(165, 0.18, "sawtooth", 0.12), 90);
+        }
+
+        function playWinSound() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+                setTimeout(() => playTone(f, 0.18, "triangle", 0.16), idx * 110);
+            });
         }
 
         /* ========================================================
-           4. إدارة ملء الشاشة والوضع العرضي التلقائي داخل اللعب فقط
+           4. منطق لعبة التحدي (20 جولة × 10 ثوانٍ + الوضع العرضي التلقائي)
            ======================================================== */
-        const MODE_META = {
-            mul: { label: "جدول الضرب (1-12)" },
-            add: { label: "تحدي الجمع" },
-            sub: { label: "تحدي الطرح" },
-            div: { label: "تحدي القسمة" },
-            mix: { label: "التحدي الشامل" }
+        const TOTAL_ROUNDS = 20;
+        const ROUND_SECONDS = 10;
+        const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 36;
+
+        const MODE_LABELS = {
+            mul: "جدول الضرب",
+            add: "تحدي الجمع",
+            sub: "تحدي الطرح",
+            div: "تحدي القسمة",
+            mix: "التحدي الشامل"
         };
 
-        const TOTAL_ROUNDS = 20;
-        const ROUND_TIME_MS = 10000;
-        const RING_CIRCUMFERENCE = 125.66;
-
         const gameState = {
-            inGame: false,
             mode: "mul",
-            round: 1,
+            round: 0,
             p1Score: 0,
             p2Score: 0,
             currentAnswer: 0,
             roundLocked: false,
             p1WrongThisRound: false,
             p2WrongThisRound: false,
-            roundEndTime: 0,
+            timeLeftMs: ROUND_SECONDS * 1000,
             timerInterval: null,
             nextRoundTimeout: null,
-            countdownInterval: null
+            countdownTimeout: null
         };
 
-        function requestAppFullscreen() {
-            try {
-                const docEl = document.documentElement;
-                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-                    if (docEl.requestFullscreen) {
-                        docEl.requestFullscreen().catch(() => {});
-                    } else if (docEl.webkitRequestFullscreen) {
-                        docEl.webkitRequestFullscreen();
-                    }
-                }
-            } catch (e) {}
-        }
-
-        // تفعيل ملء الشاشة تلقائياً عند أول تفاعل إذا كان مفتوحاً كتطبيق
-        window.addEventListener("pointerdown", () => {
-            if (isRunningAsInstalledApp()) requestAppFullscreen();
-        }, { passive: true });
-
-        async function tryLockLandscape() {
-            requestAppFullscreen();
-            try {
-                if (screen.orientation && screen.orientation.lock) {
-                    await screen.orientation.lock("landscape");
-                }
-            } catch (e) {}
-            syncGameLandscapeRotation();
-        }
-
-        async function tryLockPortraitOrUnlock() {
-            try {
-                if (screen.orientation && screen.orientation.lock) {
-                    await screen.orientation.lock("portrait");
-                } else if (screen.orientation && screen.orientation.unlock) {
-                    screen.orientation.unlock();
-                }
-            } catch (e) {
-                try {
-                    if (screen.orientation && screen.orientation.unlock) {
-                        screen.orientation.unlock();
-                    }
-                } catch (err) {}
-            }
-            document.querySelectorAll(".landscape-stage").forEach((el) => {
-                el.classList.remove("force-rotated");
-            });
-        }
-
-        function syncGameLandscapeRotation() {
-            const stages = document.querySelectorAll(".landscape-stage");
-            if (!gameState.inGame) {
-                stages.forEach((el) => el.classList.remove("force-rotated"));
-                return;
-            }
-            const isPortraitViewport = window.innerHeight > window.innerWidth;
-            stages.forEach((el) => {
-                if (isPortraitViewport) {
-                    el.classList.add("force-rotated");
-                } else {
-                    el.classList.remove("force-rotated");
-                }
-            });
-        }
-
-        window.addEventListener("resize", syncGameLandscapeRotation);
-        window.addEventListener("orientationchange", () => {
-            setTimeout(syncGameLandscapeRotation, 80);
-        });
-
-        /* ========================================================
-           5. منطق توليد الأسئلة والخيارات وإدارة الجولات (20 جولة × 10 ثوانٍ)
-           ======================================================== */
         function clearTimers() {
             if (gameState.timerInterval) {
                 clearInterval(gameState.timerInterval);
@@ -1352,10 +1683,39 @@
                 clearTimeout(gameState.nextRoundTimeout);
                 gameState.nextRoundTimeout = null;
             }
-            if (gameState.countdownInterval) {
-                clearInterval(gameState.countdownInterval);
-                gameState.countdownInterval = null;
+            if (gameState.countdownTimeout) {
+                clearTimeout(gameState.countdownTimeout);
+                gameState.countdownTimeout = null;
             }
+        }
+
+        function syncGameLandscapeRotation() {
+            const gameScreen = document.getElementById("gameScreen");
+            if (!gameScreen || gameScreen.classList.contains("hidden")) return;
+            const isPortrait = window.innerHeight > window.innerWidth;
+            gameScreen.classList.toggle("force-landscape", isPortrait);
+        }
+
+        function tryLockLandscape() {
+            try {
+                if (screen.orientation && typeof screen.orientation.lock === "function") {
+                    screen.orientation.lock("landscape").catch(() => {});
+                }
+            } catch (e) {}
+            syncGameLandscapeRotation();
+        }
+
+        function tryRestorePortrait() {
+            try {
+                if (screen.orientation && typeof screen.orientation.unlock === "function") {
+                    screen.orientation.unlock();
+                }
+                if (screen.orientation && typeof screen.orientation.lock === "function") {
+                    screen.orientation.lock("portrait").catch(() => {});
+                }
+            } catch (e) {}
+            const gameScreen = document.getElementById("gameScreen");
+            if (gameScreen) gameScreen.classList.remove("force-landscape");
         }
 
         function randInt(min, max) {
@@ -1372,319 +1732,249 @@
         }
 
         function generateQuestion(mode) {
-            const actualMode = mode === "mix"
-                ? ["mul", "add", "sub", "div"][randInt(0, 3)]
-                : mode;
+            let op = mode;
+            if (mode === "mix") {
+                const all = ["mul", "add", "sub", "div"];
+                op = all[randInt(0, all.length - 1)];
+            }
 
             let a, b, answer, text;
 
-            if (actualMode === "mul") {
+            if (op === "mul") {
                 a = randInt(1, 12);
                 b = randInt(1, 12);
                 answer = a * b;
-                text = `${a} × ${b} = ?`;
-            } else if (actualMode === "add") {
-                a = randInt(4, 50);
-                b = randInt(4, 50);
+                text = `${a} × ${b}`;
+            } else if (op === "add") {
+                a = randInt(2, 45);
+                b = randInt(2, 45);
                 answer = a + b;
-                text = `${a} + ${b} = ?`;
-            } else if (actualMode === "sub") {
-                a = randInt(12, 85);
-                b = randInt(3, a - 1);
+                text = `${a} + ${b}`;
+            } else if (op === "sub") {
+                a = randInt(10, 60);
+                b = randInt(1, a);
                 answer = a - b;
-                text = `${a} − ${b} = ?`;
+                text = `${a} − ${b}`;
             } else {
-                b = randInt(1, 12);
+                b = randInt(2, 12);
                 answer = randInt(1, 12);
                 a = b * answer;
-                text = `${a} ÷ ${b} = ?`;
+                text = `${a} ÷ ${b}`;
             }
 
-            return { text, answer, op: actualMode };
+            return { text, answer };
         }
 
-        function generateOptions(correctAnswer, op) {
-            const opts = new Set([correctAnswer]);
-            const maxSpread = op === "mul" ? 14 : (op === "div" ? 6 : 12);
-            let safety = 0;
-
-            while (opts.size < 4 && safety < 100) {
-                safety++;
-                const delta = randInt(1, maxSpread) * (Math.random() < 0.5 ? 1 : -1);
-                const candidate = correctAnswer + delta;
+        function generateOptions(correctAnswer) {
+            const set = new Set([correctAnswer]);
+            let guard = 0;
+            while (set.size < 4 && guard < 60) {
+                guard++;
+                const spread = Math.max(4, Math.round(Math.abs(correctAnswer) * 0.3) + 4);
+                const candidate = correctAnswer + randInt(-spread, spread);
                 if (candidate >= 0 && candidate !== correctAnswer) {
-                    opts.add(candidate);
+                    set.add(candidate);
                 }
             }
-
             let fallback = correctAnswer + 1;
-            while (opts.size < 4) {
-                opts.add(fallback++);
+            while (set.size < 4) {
+                set.add(fallback++);
             }
-
-            return shuffleArray(Array.from(opts));
+            return shuffleArray(Array.from(set));
         }
 
-        function setPlayerBadge(player, text, type) {
-            const el = document.getElementById(player === 1 ? "p1StatusBadge" : "p2StatusBadge");
-            if (!el) return;
-            if (!text) {
-                el.className = "hidden";
-                el.textContent = "";
-                return;
-            }
-            const colorClass = type === "win"
-                ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-300"
-                : "bg-rose-500/20 border-rose-400/40 text-rose-300";
-            el.className = `inline-flex items-center px-3 py-0.5 rounded-full border text-xs font-extrabold animate-pop ${colorClass}`;
-            el.textContent = text;
-        }
-
-        function renderPlayerButtons(player, options) {
-            const container = document.getElementById(player === 1 ? "p1Answers" : "p2Answers");
-            if (!container) return;
+        function renderPlayerButtons(containerId, playerNum, options) {
+            const container = document.getElementById(containerId);
             container.innerHTML = "";
-
             options.forEach((val) => {
                 const btn = document.createElement("button");
                 btn.type = "button";
                 btn.className = "battle-btn";
                 btn.textContent = String(val);
-                btn.dataset.value = String(val);
-                btn.addEventListener("click", () => handlePlayerAnswer(player, val, btn));
+                btn.dataset.val = String(val);
+                btn.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    handlePlayerAnswer(playerNum, val, btn);
+                });
                 container.appendChild(btn);
             });
         }
 
-        function updateTimerDisplay(remainingMs) {
-            const sec = Math.max(0, Math.ceil(remainingMs / 1000));
-            const ratio = Math.max(0, Math.min(1, remainingMs / ROUND_TIME_MS));
+        function updateTimerVisual() {
+            const ratio = Math.max(0, gameState.timeLeftMs / (ROUND_SECONDS * 1000));
+            const progressEl = document.getElementById("timerProgress");
+            const textEl = document.getElementById("timerText");
+            const secondsLeft = Math.ceil(gameState.timeLeftMs / 1000);
 
-            const numEl = document.getElementById("timerNumber");
-            const circleEl = document.getElementById("timerRingCircle");
-            const wrapEl = document.getElementById("timerRingWrap");
-
-            if (numEl) numEl.textContent = String(sec);
-            if (circleEl) {
-                circleEl.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
-                circleEl.style.stroke = sec <= 3 ? "#fb7185" : "#fbbf24";
+            if (progressEl) {
+                progressEl.style.strokeDashoffset = String(CIRCLE_CIRCUMFERENCE * (1 - ratio));
+                progressEl.style.stroke = secondsLeft <= 3 ? "#ef4444" : "#f5bc42";
             }
-            if (wrapEl) {
-                if (sec <= 3 && remainingMs > 0) {
-                    wrapEl.classList.add("animate-danger");
-                } else {
-                    wrapEl.classList.remove("animate-danger");
-                }
+            if (textEl) {
+                textEl.textContent = String(Math.max(0, secondsLeft));
+                textEl.style.color = secondsLeft <= 3 ? "#fca5a5" : "#fde68a";
             }
         }
 
-        function startRoundTimer() {
-            if (gameState.timerInterval) clearInterval(gameState.timerInterval);
-            gameState.roundEndTime = Date.now() + ROUND_TIME_MS;
-            updateTimerDisplay(ROUND_TIME_MS);
-
-            gameState.timerInterval = setInterval(() => {
-                if (gameState.roundLocked) {
-                    clearInterval(gameState.timerInterval);
-                    gameState.timerInterval = null;
-                    return;
-                }
-                const remaining = gameState.roundEndTime - Date.now();
-                updateTimerDisplay(remaining);
-
-                if (remaining <= 0) {
-                    clearInterval(gameState.timerInterval);
-                    gameState.timerInterval = null;
-                    handleRoundTimeout();
-                }
-            }, 50);
-        }
-
-        function lockAndRevealAllButtons() {
-            [1, 2].forEach((player) => {
-                const container = document.getElementById(player === 1 ? "p1Answers" : "p2Answers");
-                if (!container) return;
-                container.querySelectorAll("button").forEach((btn) => {
-                    btn.disabled = true;
-                    const v = Number(btn.dataset.value);
-                    if (v === gameState.currentAnswer) {
-                        btn.classList.add("btn-correct");
-                    } else if (!btn.classList.contains("btn-wrong")) {
-                        btn.classList.add("btn-dim");
-                    }
-                });
+        function disableAllButtons() {
+            document.querySelectorAll(".battle-btn").forEach((b) => {
+                b.disabled = true;
             });
         }
 
-        function scheduleNextRound(delayMs = 1150) {
-            if (gameState.nextRoundTimeout) clearTimeout(gameState.nextRoundTimeout);
+        function highlightCorrectButtons() {
+            document.querySelectorAll(".battle-btn").forEach((b) => {
+                if (Number(b.dataset.val) === gameState.currentAnswer) {
+                    b.classList.add("correct");
+                }
+            });
+        }
+
+        function proceedToNextRound(delayMs) {
             gameState.nextRoundTimeout = setTimeout(() => {
-                if (!gameState.inGame) return;
                 if (gameState.round >= TOTAL_ROUNDS) {
                     finishGame();
                 } else {
-                    gameState.round++;
                     loadRound();
                 }
             }, delayMs);
         }
 
-        function handleRoundTimeout() {
+        function handlePlayerAnswer(playerNum, selectedValue, btnEl) {
             if (gameState.roundLocked) return;
-            gameState.roundLocked = true;
-            playSound("timeout");
-            lockAndRevealAllButtons();
-            setPlayerBadge(1, "انتهى الوقت", "lose");
-            setPlayerBadge(2, "انتهى الوقت", "lose");
-            scheduleNextRound(1200);
-        }
+            if (playerNum === 1 && gameState.p1WrongThisRound) return;
+            if (playerNum === 2 && gameState.p2WrongThisRound) return;
 
-        function handlePlayerAnswer(player, selectedValue, btnEl) {
-            if (gameState.roundLocked) return;
-            if (player === 1 && gameState.p1WrongThisRound) return;
-            if (player === 2 && gameState.p2WrongThisRound) return;
+            const statusEl = document.getElementById("roundStatusText");
 
             if (selectedValue === gameState.currentAnswer) {
-                // إجابة صحيحة — اللاعب يحصد النقطة وتنتهي الجولة
                 gameState.roundLocked = true;
-                if (gameState.timerInterval) {
-                    clearInterval(gameState.timerInterval);
-                    gameState.timerInterval = null;
-                }
-                playSound("correct");
+                clearTimers();
+                btnEl.classList.add("correct");
+                disableAllButtons();
+                playCorrectSound();
 
-                if (player === 1) {
+                if (playerNum === 1) {
                     gameState.p1Score++;
-                    document.getElementById("p1Score").textContent = String(gameState.p1Score);
-                    setPlayerBadge(1, "إجابة صحيحة +1", "win");
+                    document.getElementById("p1ScoreEl").textContent = String(gameState.p1Score);
+                    statusEl.textContent = "نقطة للاعب 1!";
                 } else {
                     gameState.p2Score++;
-                    document.getElementById("p2Score").textContent = String(gameState.p2Score);
-                    setPlayerBadge(2, "إجابة صحيحة +1", "win");
+                    document.getElementById("p2ScoreEl").textContent = String(gameState.p2Score);
+                    statusEl.textContent = "نقطة للاعب 2!";
                 }
 
-                lockAndRevealAllButtons();
-                scheduleNextRound(1050);
+                proceedToNextRound(850);
             } else {
-                // إجابة خاطئة — إقفال أزرار هذا اللاعب لهذه الجولة فقط
-                playSound("wrong");
-                btnEl.classList.add("btn-wrong", "animate-shake");
+                btnEl.classList.add("wrong");
+                btnEl.disabled = true;
+                playWrongSound();
 
-                const container = document.getElementById(player === 1 ? "p1Answers" : "p2Answers");
-                if (container) {
-                    container.querySelectorAll("button").forEach((b) => {
-                        b.disabled = true;
-                        if (b !== btnEl) b.classList.add("btn-dim");
-                    });
-                }
-
-                if (player === 1) {
+                if (playerNum === 1) {
                     gameState.p1WrongThisRound = true;
-                    setPlayerBadge(1, "إجابة خاطئة", "lose");
+                    document.querySelectorAll("#p1Options .battle-btn").forEach((b) => (b.disabled = true));
                 } else {
                     gameState.p2WrongThisRound = true;
-                    setPlayerBadge(2, "إجابة خاطئة", "lose");
+                    document.querySelectorAll("#p2Options .battle-btn").forEach((b) => (b.disabled = true));
                 }
 
-                // إذا أخطأ كلا اللاعبين، نكشف الإجابة الصحيحة وننتقل للجولة التالية
                 if (gameState.p1WrongThisRound && gameState.p2WrongThisRound) {
                     gameState.roundLocked = true;
-                    if (gameState.timerInterval) {
-                        clearInterval(gameState.timerInterval);
-                        gameState.timerInterval = null;
-                    }
-                    lockAndRevealAllButtons();
-                    scheduleNextRound(1150);
+                    clearTimers();
+                    highlightCorrectButtons();
+                    statusEl.textContent = `الإجابة الصحيحة: ${gameState.currentAnswer}`;
+                    proceedToNextRound(1000);
+                } else {
+                    statusEl.textContent = playerNum === 1 ? "فرصة للاعب 2!" : "فرصة للاعب 1!";
                 }
             }
         }
 
         function loadRound() {
+            clearTimers();
+            gameState.round++;
             gameState.roundLocked = false;
             gameState.p1WrongThisRound = false;
             gameState.p2WrongThisRound = false;
+            gameState.timeLeftMs = ROUND_SECONDS * 1000;
 
-            document.getElementById("roundCurrent").textContent = String(gameState.round);
-            document.getElementById("roundTotal").textContent = String(TOTAL_ROUNDS);
-            setPlayerBadge(1, "", "");
-            setPlayerBadge(2, "", "");
+            document.getElementById("roundCounterBadge").textContent = `الجولة ${gameState.round} / ${TOTAL_ROUNDS}`;
+            document.getElementById("roundStatusText").textContent = "";
 
             const q = generateQuestion(gameState.mode);
             gameState.currentAnswer = q.answer;
+            document.getElementById("questionText").textContent = q.text;
 
-            const questionEl = document.getElementById("centerQuestion");
-            questionEl.textContent = q.text;
-            questionEl.classList.remove("animate-pop");
-            void questionEl.offsetWidth;
-            questionEl.classList.add("animate-pop");
+            const opts = generateOptions(q.answer);
+            renderPlayerButtons("p1Options", 1, opts);
+            renderPlayerButtons("p2Options", 2, shuffleArray(opts));
 
-            const options = generateOptions(q.answer, q.op);
-            renderPlayerButtons(1, options);
-            renderPlayerButtons(2, shuffleArray(options));
+            updateTimerVisual();
 
-            startRoundTimer();
+            const startTs = Date.now();
+            gameState.timerInterval = setInterval(() => {
+                const elapsed = Date.now() - startTs;
+                gameState.timeLeftMs = Math.max(0, ROUND_SECONDS * 1000 - elapsed);
+                updateTimerVisual();
+
+                if (gameState.timeLeftMs <= 0) {
+                    clearTimers();
+                    gameState.roundLocked = true;
+                    disableAllButtons();
+                    highlightCorrectButtons();
+                    playWrongSound();
+                    document.getElementById("roundStatusText").textContent = `انتهى الوقت! الإجابة: ${gameState.currentAnswer}`;
+                    proceedToNextRound(1000);
+                }
+            }, 80);
         }
 
-        function runStartCountdown(onComplete) {
+        function runStartCountdown() {
             const overlay = document.getElementById("countdownOverlay");
-            const textEl = document.getElementById("countdownText");
+            const numEl = document.getElementById("countdownNum");
+            const subEl = document.getElementById("countdownSub");
             const steps = ["3", "2", "1", "انطلق!"];
             let idx = 0;
 
             overlay.classList.remove("hidden");
-            textEl.textContent = steps[0];
-            playSound("tick");
 
-            gameState.countdownInterval = setInterval(() => {
-                idx++;
-                if (idx < steps.length) {
-                    textEl.textContent = steps[idx];
-                    textEl.classList.remove("animate-pop");
-                    void textEl.offsetWidth;
-                    textEl.classList.add("animate-pop");
-                    playSound(idx === steps.length - 1 ? "go" : "tick");
-                } else {
-                    clearInterval(gameState.countdownInterval);
-                    gameState.countdownInterval = null;
+            function nextStep() {
+                if (idx >= steps.length) {
                     overlay.classList.add("hidden");
-                    if (onComplete) onComplete();
+                    loadRound();
+                    return;
                 }
-            }, 680);
+                numEl.textContent = steps[idx];
+                subEl.textContent = idx === steps.length - 1 ? "بالتوفيق للجميع!" : "استعدّوا للتحدي!";
+                playTone(idx === steps.length - 1 ? 880 : 520, 0.1, "triangle", 0.14);
+                idx++;
+                gameState.countdownTimeout = setTimeout(nextStep, 620);
+            }
+
+            nextStep();
         }
 
         function startGame(mode) {
-            playSound("click");
+            ensureAudio();
             clearTimers();
             stopConfetti();
 
-            gameState.inGame = true;
-            gameState.mode = MODE_META[mode] ? mode : "mul";
-            gameState.round = 1;
+            gameState.mode = mode;
+            gameState.round = 0;
             gameState.p1Score = 0;
             gameState.p2Score = 0;
-            gameState.roundLocked = true;
 
-            document.getElementById("currentModeLabel").textContent = MODE_META[gameState.mode].label;
-            document.getElementById("p1Score").textContent = "0";
-            document.getElementById("p2Score").textContent = "0";
-            document.getElementById("roundCurrent").textContent = "1";
-            document.getElementById("roundTotal").textContent = String(TOTAL_ROUNDS);
-            document.getElementById("centerQuestion").textContent = "استعد...";
-            document.getElementById("p1Answers").innerHTML = "";
-            document.getElementById("p2Answers").innerHTML = "";
-            setPlayerBadge(1, "", "");
-            setPlayerBadge(2, "", "");
-            updateTimerDisplay(ROUND_TIME_MS);
-
+            document.getElementById("currentModeBadge").textContent = MODE_LABELS[mode] || "التحدي";
+            document.getElementById("p1ScoreEl").textContent = "0";
+            document.getElementById("p2ScoreEl").textContent = "0";
+            document.getElementById("roundCounterBadge").textContent = `الجولة 1 / ${TOTAL_ROUNDS}`;
             document.getElementById("resultModal").classList.add("hidden");
-            document.getElementById("homeScreen").classList.add("hidden");
+
+            document.getElementById("menuScreen").classList.add("hidden");
             document.getElementById("gameScreen").classList.remove("hidden");
 
             tryLockLandscape();
-
-            runStartCountdown(() => {
-                if (gameState.inGame) loadRound();
-            });
+            runStartCountdown();
         }
 
         function restartCurrentGame() {
@@ -1692,28 +1982,29 @@
         }
 
         function exitToMenu() {
-            playSound("click");
             clearTimers();
             stopConfetti();
-            gameState.inGame = false;
-
-            document.getElementById("countdownOverlay").classList.add("hidden");
             document.getElementById("resultModal").classList.add("hidden");
+            document.getElementById("countdownOverlay").classList.add("hidden");
             document.getElementById("gameScreen").classList.add("hidden");
-            document.getElementById("homeScreen").classList.remove("hidden");
-
-            tryLockPortraitOrUnlock();
+            document.getElementById("menuScreen").classList.remove("hidden");
+            tryRestorePortrait();
         }
 
         function finishGame() {
             clearTimers();
-            playSound("win");
+            playWinSound();
 
             const p1 = gameState.p1Score;
             const p2 = gameState.p2Score;
 
             document.getElementById("finalP1Score").textContent = String(p1);
             document.getElementById("finalP2Score").textContent = String(p2);
+
+            const p1Box = document.getElementById("p1FinalBox");
+            const p2Box = document.getElementById("p2FinalBox");
+            p1Box.classList.remove("winner-highlight");
+            p2Box.classList.remove("winner-highlight");
 
             const emojiEl = document.getElementById("winnerEmoji");
             const titleEl = document.getElementById("winnerTitle");
@@ -1722,15 +2013,19 @@
             if (p1 > p2) {
                 emojiEl.textContent = "🏆";
                 titleEl.textContent = "فاز اللاعب 1!";
-                subEl.textContent = `تفوق رائع بنتيجة ${p1} مقابل ${p2}`;
+                subEl.textContent = `تفوّق بفارق ${p1 - p2} نقطة في ${MODE_LABELS[gameState.mode]}`;
+                p1Box.classList.add("winner-highlight");
             } else if (p2 > p1) {
                 emojiEl.textContent = "🏆";
                 titleEl.textContent = "فاز اللاعب 2!";
-                subEl.textContent = `تفوق رائع بنتيجة ${p2} مقابل ${p1}`;
+                subEl.textContent = `تفوّق بفارق ${p2 - p1} نقطة في ${MODE_LABELS[gameState.mode]}`;
+                p2Box.classList.add("winner-highlight");
             } else {
                 emojiEl.textContent = "🤝";
                 titleEl.textContent = "تعادل مثير!";
-                subEl.textContent = `كلا اللاعبين حقق ${p1} نقطة`;
+                subEl.textContent = "كلا اللاعبين قدّم أداءً رائعاً — جولة حاسمة؟";
+                p1Box.classList.add("winner-highlight");
+                p2Box.classList.add("winner-highlight");
             }
 
             document.getElementById("resultModal").classList.remove("hidden");
@@ -1739,80 +2034,96 @@
         }
 
         /* ========================================================
-           6. مؤثرات الاحتفال (Confetti Canvas)
+           5. مؤثرات الاحتفال عند انتهاء التحدي (Confetti)
            ======================================================== */
-        let confettiRaf = null;
+        let confettiAnimId = null;
         let confettiParticles = [];
 
-        function resizeConfettiCanvas() {
+        function stopConfetti() {
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+            confettiParticles = [];
             const canvas = document.getElementById("confettiCanvas");
-            if (!canvas) return;
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            if (canvas) {
+                const ctx = canvas.getContext("2d");
+                if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
         }
-        window.addEventListener("resize", resizeConfettiCanvas);
-        resizeConfettiCanvas();
 
         function launchConfetti() {
+            stopConfetti();
             const canvas = document.getElementById("confettiCanvas");
             if (!canvas) return;
-            resizeConfettiCanvas();
             const ctx = canvas.getContext("2d");
-            const colors = ["#fbbf24", "#fcd34d", "#38bdf8", "#34d399", "#ffffff"];
+            if (!ctx) return;
 
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ["#fbbf24", "#fde68a", "#38bdf8", "#34d399", "#fb7185", "#ffffff"];
             confettiParticles = Array.from({ length: 85 }, () => ({
                 x: Math.random() * canvas.width,
-                y: -20 - Math.random() * canvas.height * 0.4,
+                y: -20 - Math.random() * canvas.height * 0.5,
                 w: 6 + Math.random() * 6,
-                h: 4 + Math.random() * 5,
-                vx: (Math.random() - 0.5) * 3.5,
-                vy: 2.5 + Math.random() * 4,
+                h: 10 + Math.random() * 8,
+                vx: (Math.random() - 0.5) * 3.2,
+                vy: 2.5 + Math.random() * 3.8,
                 rot: Math.random() * Math.PI * 2,
-                vRot: (Math.random() - 0.5) * 0.2,
+                vrot: (Math.random() - 0.5) * 0.16,
                 color: colors[Math.floor(Math.random() * colors.length)]
             }));
 
-            function animate() {
+            function frame() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                let active = false;
+                let active = 0;
 
                 confettiParticles.forEach((p) => {
                     p.x += p.vx;
                     p.y += p.vy;
-                    p.rot += p.vRot;
-                    if (p.y < canvas.height + 20) active = true;
-
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate(p.rot);
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-                    ctx.restore();
+                    p.rot += p.vrot;
+                    if (p.y < canvas.height + 30) {
+                        active++;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                        ctx.restore();
+                    }
                 });
 
-                if (active) {
-                    confettiRaf = requestAnimationFrame(animate);
+                if (active > 0) {
+                    confettiAnimId = requestAnimationFrame(frame);
                 } else {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    confettiRaf = null;
+                    stopConfetti();
                 }
             }
 
-            if (confettiRaf) cancelAnimationFrame(confettiRaf);
-            confettiRaf = requestAnimationFrame(animate);
+            confettiAnimId = requestAnimationFrame(frame);
         }
 
-        function stopConfetti() {
-            if (confettiRaf) {
-                cancelAnimationFrame(confettiRaf);
-                confettiRaf = null;
-            }
-            const canvas = document.getElementById("confettiCanvas");
-            if (canvas) {
-                const ctx = canvas.getContext("2d");
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+        /* ========================================================
+           6. تسجيل ملف التشغيل بدون إنترنت (sw.js) وتهيئة التطبيق
+           ======================================================== */
+        function registerOfflineServiceWorker() {
+            if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
             }
         }
+
+        window.addEventListener("resize", syncGameLandscapeRotation);
+        window.addEventListener("orientationchange", syncGameLandscapeRotation);
+
+        document.getElementById("soundToggleBtn").addEventListener("click", toggleSound);
+        document.getElementById("gameSoundBtn").addEventListener("click", toggleSound);
+
+        // بدء التهيئة فور تحميل الصفحة
+        updateSoundIcons();
+        initAppIcon();
+        setupInstallSystem();
+        registerOfflineServiceWorker();
     </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // ملف الخدمة (Service Worker) لتشغيل لعبة Tahadi Math بدون إنترنت على الآيفون والأندرويد
-const CACHE_NAME = 'tahadi-math-v3';
+const CACHE_NAME = 'tahadi-math-v4';
 
 // تخزين الصفحة الرئيسية فور التثبيت
 self.addEventListener('install', (event) => {
@@ -29,7 +29,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// دالة مساعدة للبحث عن أي صفحة HTML محفوظة في الكاش مهما كان اسمها
+// البحث عن أي صفحة HTML محفوظة في الكاش مهما كان اسم الملف
 async function matchAnyCachedHtml(request) {
   const cache = await caches.open(CACHE_NAME);
 
@@ -52,17 +52,15 @@ async function matchAnyCachedHtml(request) {
   return undefined;
 }
 
-// التعامل مع الطلبات عند التشغيل بدون إنترنت
+// التعامل مع الطلبات عند التشغيل مع أو بدون إنترنت
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  // عند فتح التطبيق المثبّت على الآيفون أو الأندرويد (مع أو بدون إنترنت)
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
           if (response && response.ok) {
-            // نسخ الاستجابة قبل إرجاعها لتفادي خطأ استهلاك البيانات
             const cloneForReq = response.clone();
             const cloneForRoot = response.clone();
             caches.open(CACHE_NAME).then((cache) => {
@@ -77,7 +75,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // تخزين واسترجاع باقي الملفات (التصميم والخطوط والأيقونة) تلقائياً
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       const networkFetch = fetch(event.request)
