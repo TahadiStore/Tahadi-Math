@@ -1693,14 +1693,121 @@
             }
         }
 
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffleArray(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = copy[i];
+                copy[i] = copy[j];
+                copy[j] = tmp;
+            }
+            return copy;
+        }
+
+        function generateQuestion(mode) {
+            let activeMode = mode;
+            if (mode === "mix") {
+                const pool = ["mul", "add", "sub", "div"];
+                activeMode = pool[randInt(0, pool.length - 1)];
+            }
+
+            if (activeMode === "mul") {
+                const a = randInt(1, 12);
+                const b = randInt(1, 12);
+                return { text: `${a} × ${b}`, answer: a * b };
+            }
+
+            if (activeMode === "add") {
+                const a = randInt(5, 50);
+                const b = randInt(5, 50);
+                return { text: `${a} + ${b}`, answer: a + b };
+            }
+
+            if (activeMode === "sub") {
+                const a = randInt(15, 99);
+                const b = randInt(5, a - 1);
+                return { text: `${a} − ${b}`, answer: a - b };
+            }
+
+            // القسمة بأرقام صحيحة بدون باقٍ
+            const divisor = randInt(2, 12);
+            const quotient = randInt(2, 12);
+            const dividend = divisor * quotient;
+            return { text: `${dividend} ÷ ${divisor}`, answer: quotient };
+        }
+
+        function generateOptions(correctAnswer) {
+            const set = new Set([correctAnswer]);
+            const offsets = [-12, -10, -8, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 8, 10, 12];
+            let attempts = 0;
+
+            while (set.size < 4 && attempts < 80) {
+                attempts++;
+                const delta = offsets[randInt(0, offsets.length - 1)];
+                const candidate = correctAnswer + delta;
+                if (candidate >= 0 && candidate !== correctAnswer) {
+                    set.add(candidate);
+                }
+            }
+
+            let step = 1;
+            while (set.size < 4) {
+                if (!set.has(correctAnswer + step)) {
+                    set.add(correctAnswer + step);
+                }
+                step++;
+            }
+
+            return shuffleArray(Array.from(set));
+        }
+
+        function renderPlayerButtons(containerId, playerNum, options) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = "";
+
+            options.forEach((val) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "battle-btn";
+                btn.dataset.val = String(val);
+                btn.textContent = String(val);
+                btn.addEventListener("click", () => handlePlayerAnswer(playerNum, val, btn));
+                container.appendChild(btn);
+            });
+        }
+
+        function updateTimerVisual() {
+            const timerText = document.getElementById("timerText");
+            const timerProgress = document.getElementById("timerProgress");
+            const sec = Math.ceil(gameState.timeLeftMs / 1000);
+
+            if (timerText) {
+                timerText.textContent = String(Math.max(0, sec));
+            }
+            if (timerProgress) {
+                const ratio = Math.max(0, Math.min(1, gameState.timeLeftMs / (ROUND_SECONDS * 1000)));
+                timerProgress.style.strokeDashoffset = String(CIRCLE_CIRCUMFERENCE * (1 - ratio));
+                timerProgress.style.stroke = sec <= 3 ? "#ef4444" : "#f5bc42";
+            }
+        }
+
         function syncGameLandscapeRotation() {
             const gameScreen = document.getElementById("gameScreen");
             if (!gameScreen || gameScreen.classList.contains("hidden")) return;
-            const isPortrait = window.innerHeight > window.innerWidth;
+
+            const vw = window.visualViewport ? Math.round(window.visualViewport.width) : window.innerWidth;
+            const vh = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+            const isPortrait = vh > vw;
+
             gameScreen.classList.toggle("force-landscape", isPortrait);
             if (isPortrait) {
-                gameScreen.style.width = window.innerHeight + "px";
-                gameScreen.style.height = window.innerWidth + "px";
+                gameScreen.style.width = vh + "px";
+                gameScreen.style.height = vw + "px";
             } else {
                 gameScreen.style.width = "";
                 gameScreen.style.height = "";
@@ -2049,6 +2156,9 @@
 
         window.addEventListener("resize", syncGameLandscapeRotation);
         window.addEventListener("orientationchange", syncGameLandscapeRotation);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener("resize", syncGameLandscapeRotation);
+        }
 
         document.getElementById("soundToggleBtn").addEventListener("click", toggleSound);
         document.getElementById("gameSoundBtn").addEventListener("click", toggleSound);
