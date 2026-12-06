@@ -1,5 +1,5 @@
 // ملف الخدمة (Service Worker) لتشغيل لعبة Tahadi Math بدون إنترنت على الآيفون والأندرويد
-const CACHE_NAME = 'tahadi-math-v11';
+const CACHE_NAME = 'tahadi-math-v13';
 
 // تخزين الصفحة الرئيسية فور التثبيت
 self.addEventListener('install', (event) => {

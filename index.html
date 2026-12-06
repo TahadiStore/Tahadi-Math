@@ -1605,13 +1605,16 @@
         }
 
         function ensureAudio() {
-            if (!audioCtx) {
-                const Ctx = window.AudioContext || window.webkitAudioContext;
-                if (Ctx) audioCtx = new Ctx();
-            }
-            if (audioCtx && audioCtx.state === "suspended") {
-                audioCtx.resume().catch(() => {});
-            }
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (Ctx) audioCtx = new Ctx();
+                }
+                if (audioCtx && audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+                    const res = audioCtx.resume();
+                    if (res && typeof res.catch === "function") res.catch(() => {});
+                }
+            } catch (e) {}
         }
 
         function playTone(freq, duration, type = "sine", volume = 0.14) {
@@ -1817,7 +1820,8 @@
         function tryLockLandscape() {
             try {
                 if (screen.orientation && typeof screen.orientation.lock === "function") {
-                    screen.orientation.lock("landscape").catch(() => {});
+                    const p = screen.orientation.lock("landscape");
+                    if (p && typeof p.catch === "function") p.catch(() => {});
                 }
             } catch (e) {}
             syncGameLandscapeRotation();
@@ -1829,7 +1833,8 @@
                     screen.orientation.unlock();
                 }
                 if (screen.orientation && typeof screen.orientation.lock === "function") {
-                    screen.orientation.lock("portrait").catch(() => {});
+                    const p = screen.orientation.lock("portrait");
+                    if (p && typeof p.catch === "function") p.catch(() => {});
                 }
             } catch (e) {}
             const gameScreen = document.getElementById("gameScreen");
