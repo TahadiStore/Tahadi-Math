@@ -360,8 +360,11 @@
         /* التدوير العرضي التلقائي عندما يكون الجهاز ممسوكاً بالطول */
         #gameScreen.force-landscape {
             position: fixed;
+            inset: auto;
             top: 50%;
             left: 50%;
+            right: auto;
+            bottom: auto;
             width: 100vh;
             width: 100dvh;
             height: 100vw;
@@ -1695,6 +1698,13 @@
             if (!gameScreen || gameScreen.classList.contains("hidden")) return;
             const isPortrait = window.innerHeight > window.innerWidth;
             gameScreen.classList.toggle("force-landscape", isPortrait);
+            if (isPortrait) {
+                gameScreen.style.width = window.innerHeight + "px";
+                gameScreen.style.height = window.innerWidth + "px";
+            } else {
+                gameScreen.style.width = "";
+                gameScreen.style.height = "";
+            }
         }
 
         function tryLockLandscape() {
@@ -1716,104 +1726,10 @@
                 }
             } catch (e) {}
             const gameScreen = document.getElementById("gameScreen");
-            if (gameScreen) gameScreen.classList.remove("force-landscape");
-        }
-
-        function randInt(min, max) {
-            return Math.floor(Math.random() * (max - min + 1)) + min;
-        }
-
-        function shuffleArray(arr) {
-            const copy = arr.slice();
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
-
-        function generateQuestion(mode) {
-            let op = mode;
-            if (mode === "mix") {
-                const all = ["mul", "add", "sub", "div"];
-                op = all[randInt(0, all.length - 1)];
-            }
-
-            let a, b, answer, text;
-
-            if (op === "mul") {
-                a = randInt(1, 12);
-                b = randInt(1, 12);
-                answer = a * b;
-                text = `${a} × ${b}`;
-            } else if (op === "add") {
-                a = randInt(2, 45);
-                b = randInt(2, 45);
-                answer = a + b;
-                text = `${a} + ${b}`;
-            } else if (op === "sub") {
-                a = randInt(10, 60);
-                b = randInt(1, a);
-                answer = a - b;
-                text = `${a} − ${b}`;
-            } else {
-                b = randInt(2, 12);
-                answer = randInt(1, 12);
-                a = b * answer;
-                text = `${a} ÷ ${b}`;
-            }
-
-            return { text, answer };
-        }
-
-        function generateOptions(correctAnswer) {
-            const set = new Set([correctAnswer]);
-            let guard = 0;
-            while (set.size < 4 && guard < 60) {
-                guard++;
-                const spread = Math.max(4, Math.round(Math.abs(correctAnswer) * 0.3) + 4);
-                const candidate = correctAnswer + randInt(-spread, spread);
-                if (candidate >= 0 && candidate !== correctAnswer) {
-                    set.add(candidate);
-                }
-            }
-            let fallback = correctAnswer + 1;
-            while (set.size < 4) {
-                set.add(fallback++);
-            }
-            return shuffleArray(Array.from(set));
-        }
-
-        function renderPlayerButtons(containerId, playerNum, options) {
-            const container = document.getElementById(containerId);
-            container.innerHTML = "";
-            options.forEach((val) => {
-                const btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "battle-btn";
-                btn.textContent = String(val);
-                btn.dataset.val = String(val);
-                btn.addEventListener("pointerdown", (e) => {
-                    e.preventDefault();
-                    handlePlayerAnswer(playerNum, val, btn);
-                });
-                container.appendChild(btn);
-            });
-        }
-
-        function updateTimerVisual() {
-            const ratio = Math.max(0, gameState.timeLeftMs / (ROUND_SECONDS * 1000));
-            const progressEl = document.getElementById("timerProgress");
-            const textEl = document.getElementById("timerText");
-            const secondsLeft = Math.ceil(gameState.timeLeftMs / 1000);
-
-            if (progressEl) {
-                progressEl.style.strokeDashoffset = String(CIRCLE_CIRCUMFERENCE * (1 - ratio));
-                progressEl.style.stroke = secondsLeft <= 3 ? "#ef4444" : "#f5bc42";
-            }
-            if (textEl) {
-                textEl.textContent = String(Math.max(0, secondsLeft));
-                textEl.style.color = secondsLeft <= 3 ? "#fca5a5" : "#fde68a";
+            if (gameScreen) {
+                gameScreen.classList.remove("force-landscape");
+                gameScreen.style.width = "";
+                gameScreen.style.height = "";
             }
         }
 
